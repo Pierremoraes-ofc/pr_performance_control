@@ -1,0 +1,93 @@
+C:\Users\bruno\OneDrive\Documentos\GitHub\SmartOfficeHybrid\BaseForm\Master\Master\bin\Debug\net10.0-windows\Master.exe
+C:\Users\bruno\OneDrive\Documentos\GitHub\SmartOfficeHybrid\BaseForm\Master\Master\bin\Debug\net10.0-windows\Master.deps.json
+C:\Users\bruno\OneDrive\Documentos\GitHub\SmartOfficeHybrid\BaseForm\Master\Master\bin\Debug\net10.0-windows\Master.runtimeconfig.json
+C:\Users\bruno\OneDrive\Documentos\GitHub\SmartOfficeHybrid\BaseForm\Master\Master\bin\Debug\net10.0-windows\Master.dll
+C:\Users\bruno\OneDrive\Documentos\GitHub\SmartOfficeHybrid\BaseForm\Master\Master\bin\Debug\net10.0-windows\Master.pdb
+C:\Users\bruno\OneDrive\Documentos\GitHub\SmartOfficeHybrid\BaseForm\Master\Master\obj\Debug\net10.0-windows\Master.csproj.GenerateResource.cache
+C:\Users\bruno\OneDrive\Documentos\GitHub\SmartOfficeHybrid\BaseForm\Master\Master\obj\Debug\net10.0-windows\Master.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\bruno\OneDrive\Documentos\GitHub\SmartOfficeHybrid\BaseForm\Master\Master\obj\Debug\net10.0-windows\Master.AssemblyInfoInputs.cache
+C:\Users\bruno\OneDrive\Documentos\GitHub\SmartOfficeHybrid\BaseForm\Master\Master\obj\Debug\net10.0-windows\Master.AssemblyInfo.cs
+C:\Users\bruno\OneDrive\Documentos\GitHub\SmartOfficeHybrid\BaseForm\Master\Master\obj\Debug\net10.0-windows\Master.csproj.CoreCompileInputs.cache
+C:\Users\bruno\OneDrive\Documentos\GitHub\SmartOfficeHybrid\BaseForm\Master\Master\obj\Debug\net10.0-windows\Master.dll
+C:\Users\bruno\OneDrive\Documentos\GitHub\SmartOfficeHybrid\BaseForm\Master\Master\obj\Debug\net10.0-windows\refint\Master.dll
+C:\Users\bruno\OneDrive\Documentos\GitHub\SmartOfficeHybrid\BaseForm\Master\Master\obj\Debug\net10.0-windows\Master.pdb
+C:\Users\bruno\OneDrive\Documentos\GitHub\SmartOfficeHybrid\BaseForm\Master\Master\obj\Debug\net10.0-windows\Master.genruntimeconfig.cache
+C:\Users\bruno\OneDrive\Documentos\GitHub\SmartOfficeHybrid\BaseForm\Master\Master\obj\Debug\net10.0-windows\ref\Master.dll
+C:\Users\bruno\OneDrive\Documentos\GitHub\SmartOfficeHybrid\BaseForm\Master\Master\obj\Debug\net10.0-windows\Master.MasterForm.resources
+C:\Users\bruno\OneDrive\Documentos\GitHub\SmartOfficeHybrid\BaseForm\Master\Master\obj\Debug\net10.0-windows\Master.FormMenu.resources
+C:\Users\bruno\OneDrive\Documentos\GitHub\SmartOfficeHybrid\BaseForm\Master\Master\obj\Debug\net10.0-windows\Master.Properties.Resources.resources
+C:\Users\bruno\OneDrive\Documentos\GitHub\SmartOfficeHybrid\BaseForm\Master\Master\obj\Debug\net10.0-windows\Master.Toast.resources
+C:\Users\bruno\OneDrive\Documentos\GitHub\SmartOfficeHybrid\BaseForm\Master-Windows-Form-C-\Master\bin\Debug\net10.0-windows\Master.exe
+C:\Users\bruno\OneDrive\Documentos\GitHub\SmartOfficeHybrid\BaseForm\Master-Windows-Form-C-\Master\bin\Debug\net10.0-windows\Master.deps.json
+C:\Users\bruno\OneDrive\Documentos\GitHub\SmartOfficeHybrid\BaseForm\Master-Windows-Form-C-\Master\bin\Debug\net10.0-windows\Master.runtimeconfig.json
+C:\Users\bruno\OneDrive\Documentos\GitHub\SmartOfficeHybrid\BaseForm\Master-Windows-Form-C-\Master\bin\Debug\net10.0-windows\Master.dll
+C:\Users\bruno\OneDrive\Documentos\GitHub\SmartOfficeHybrid\BaseForm\Master-Windows-Form-C-\Master\bin\Debug\net10.0-windows\Master.pdb
+C:\Users\bruno\OneDrive\Documentos\GitHub\SmartOfficeHybrid\BaseForm\Master-Windows-Form-C-\Master\obj\Debug\net10.0-windows\Master.MasterForm.resources
+C:\Users\bruno\OneDrive\Documentos\GitHub\SmartOfficeHybrid\BaseForm\Master-Windows-Form-C-\Master\obj\Debug\net10.0-windows\Master.FormMenu.resources
+C:\Users\bruno\OneDrive\Documentos\GitHub\SmartOfficeHybrid\BaseForm\Master-Windows-Form-C-\Master\obj\Debug\net10.0-windows\Master.Properties.Resources.resources
+C:\Users\bruno\OneDrive\Documentos\GitHub\SmartOfficeHybrid\BaseForm\Master-Windows-Form-C-\Master\obj\Debug\net10.0-windows\Master.Toast.resources
+C:\Users\bruno\OneDrive\Documentos\GitHub\SmartOfficeHybrid\BaseForm\Master-Windows-Form-C-\Master\obj\Debug\net10.0-windows\Master.csproj.GenerateResource.cache
+C:\Users\bruno\OneDrive\Documentos\GitHub\SmartOfficeHybrid\BaseForm\Master-Windows-Form-C-\Master\obj\Debug\net10.0-windows\Master.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\bruno\OneDrive\Documentos\GitHub\SmartOfficeHybrid\BaseForm\Master-Windows-Form-C-\Master\obj\Debug\net10.0-windows\Master.AssemblyInfoInputs.cache
+C:\Users\bruno\OneDrive\Documentos\GitHub\SmartOfficeHybrid\BaseForm\Master-Windows-Form-C-\Master\obj\Debug\net10.0-windows\Master.AssemblyInfo.cs
+C:\Users\bruno\OneDrive\Documentos\GitHub\SmartOfficeHybrid\BaseForm\Master-Windows-Form-C-\Master\obj\Debug\net10.0-windows\Master.csproj.CoreCompileInputs.cache
+C:\Users\bruno\OneDrive\Documentos\GitHub\SmartOfficeHybrid\BaseForm\Master-Windows-Form-C-\Master\obj\Debug\net10.0-windows\Master.sourcelink.json
+C:\Users\bruno\OneDrive\Documentos\GitHub\SmartOfficeHybrid\BaseForm\Master-Windows-Form-C-\Master\obj\Debug\net10.0-windows\Master.dll
+C:\Users\bruno\OneDrive\Documentos\GitHub\SmartOfficeHybrid\BaseForm\Master-Windows-Form-C-\Master\obj\Debug\net10.0-windows\refint\Master.dll
+C:\Users\bruno\OneDrive\Documentos\GitHub\SmartOfficeHybrid\BaseForm\Master-Windows-Form-C-\Master\obj\Debug\net10.0-windows\Master.pdb
+C:\Users\bruno\OneDrive\Documentos\GitHub\SmartOfficeHybrid\BaseForm\Master-Windows-Form-C-\Master\obj\Debug\net10.0-windows\Master.genruntimeconfig.cache
+C:\Users\bruno\OneDrive\Documentos\GitHub\SmartOfficeHybrid\BaseForm\Master-Windows-Form-C-\Master\obj\Debug\net10.0-windows\ref\Master.dll
+C:\Users\bruno\OneDrive\Documentos\GitHub\SmartOfficeHybrid\BaseForm\Master-Windows-Form-C-\Master\obj\Debug\net10.0-windows\Master.Sistemas.resources
+C:\Users\bruno\OneDrive\Documentos\GitHub\SmartOfficeHybrid\BaseForm\Master-Windows-Form-C-\Master\bin\Debug\net10.0-windows\FontAwesome.Sharp.dll
+C:\Users\bruno\OneDrive\Documentos\GitHub\SmartOfficeHybrid\BaseForm\Master-Windows-Form-C-\Master\obj\Debug\net10.0-windows\Master.csproj.AssemblyReference.cache
+C:\Users\bruno\OneDrive\Documentos\GitHub\SmartOfficeHybrid\BaseForm\Master-Windows-Form-C-\Master\obj\Debug\net10.0-windows\Master.csproj.Up2Date
+C:\Users\bruno\OneDrive\Documentos\GitHub\SmartOfficeHybrid\BaseForm\Master-Windows-Form-C-\Master\obj\Debug\net10.0-windows\MouseOverlay.resources
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\obj\Debug\net10.0-windows\Master.csproj.AssemblyReference.cache
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\obj\Debug\net10.0-windows\Master.FormMenu.resources
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\obj\Debug\net10.0-windows\Master.MasterForm.resources
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\obj\Debug\net10.0-windows\MouseOverlay.resources
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\obj\Debug\net10.0-windows\Master.Properties.Resources.resources
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\obj\Debug\net10.0-windows\Master.Sistemas.resources
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\obj\Debug\net10.0-windows\Master.Toast.resources
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\obj\Debug\net10.0-windows\Master.csproj.GenerateResource.cache
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\obj\Debug\net10.0-windows\Master.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\obj\Debug\net10.0-windows\Master.AssemblyInfoInputs.cache
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\obj\Debug\net10.0-windows\Master.AssemblyInfo.cs
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\obj\Debug\net10.0-windows\Master.csproj.CoreCompileInputs.cache
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Debug\net10.0-windows\Preferences\Language\English-USA.json
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Debug\net10.0-windows\Preferences\Language\Espanol-ES.json
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Debug\net10.0-windows\Preferences\Language\Francais-FR.json
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Debug\net10.0-windows\Preferences\Language\Portugues-BR.json
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Debug\net10.0-windows\Resources\app.ico
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Debug\net10.0-windows\Resources\error.png
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Debug\net10.0-windows\Resources\info.png
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Debug\net10.0-windows\Resources\logo_dark.png
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Debug\net10.0-windows\Resources\success.png
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Debug\net10.0-windows\Resources\warning.png
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Debug\net10.0-windows\PR-PerformanceControl.exe
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Debug\net10.0-windows\PR-PerformanceControl.deps.json
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Debug\net10.0-windows\PR-PerformanceControl.runtimeconfig.json
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Debug\net10.0-windows\PR-PerformanceControl.dll
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Debug\net10.0-windows\PR-PerformanceControl.pdb
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Debug\net10.0-windows\FontAwesome.Sharp.dll
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\obj\Debug\net10.0-windows\Master.csproj.Up2Date
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\obj\Debug\net10.0-windows\PR-PerformanceControl.dll
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\obj\Debug\net10.0-windows\refint\PR-PerformanceControl.dll
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\obj\Debug\net10.0-windows\PR-PerformanceControl.pdb
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\obj\Debug\net10.0-windows\Master.genruntimeconfig.cache
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\obj\Debug\net10.0-windows\ref\PR-PerformanceControl.dll
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Debug\net10.0-windows\Resources\logo_white.png
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Debug\net10.0-windows\NAudio.dll
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Debug\net10.0-windows\NAudio.Core.dll
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Debug\net10.0-windows\NAudio.Midi.dll
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Debug\net10.0-windows\NAudio.Wasapi.dll
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Debug\net10.0-windows\NAudio.WinMM.dll
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Debug\net10.0-windows\SharpAvi.dll
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Debug\net10.0-windows\System.Numerics.Tensors.dll
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Debug\net10.0-windows\Data\cpu-identities.json.gz
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Debug\net10.0-windows\Data\gpu-specifications.json.gz
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Debug\net10.0-windows\Data\manifest.json
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Debug\net10.0-windows\Data\pci.ids.gz
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Debug\net10.0-windows\System.CodeDom.dll
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Debug\net10.0-windows\System.Management.dll
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Debug\net10.0-windows\runtimes\win\lib\net10.0\System.Management.dll
