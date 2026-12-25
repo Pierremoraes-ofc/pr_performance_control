@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.IO;
@@ -38,6 +38,8 @@ namespace Master
         private Point _dragCursor;
         private Point _dragForm;
         private int total;
+        private Master.Forms.AuxiliaryTaskbarEditor? _taskbarEditor;
+        private string? _taskbarEditorId;
 
         #endregion
 
@@ -203,6 +205,9 @@ namespace Master
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
             base.OnFormClosing(e);
+            if (e.Cancel) return;
+            Master.biblioteca._formSystem?.ShutdownGameMonitor();
+            DesktopWidgetVisibility.SetEnabled(false);
             try
             {
                 UnregisterHotKey(this.Handle, HOTKEY_ID_GLOBAL_REC);
@@ -240,7 +245,7 @@ namespace Master
         }
         private void MasterForm_Resize(object sender, EventArgs e)
         {
-            DockManager.SyncWindowState(this.WindowState);
+            if (WindowState == FormWindowState.Normal) DockManager.QueueForegroundGroup();
         }
         #endregion
 
@@ -255,21 +260,27 @@ namespace Master
         public void RestaurarForm()
         {
             // Master
-            this.Show();
+
             this.WindowState = FormWindowState.Normal;
-            this.ShowInTaskbar = true;
+            this.Show();
 
             DockManager.ShowAll();
+            if (_taskbarEditor != null)
+            {
+                DockManager.Hide<Master.Forms.DesktopHudEditorForm>();
+                DockManager.Hide<Master.Forms.ScreenRecorderPreviewForm>();
+            }
 
+            Activate();
+            DockManager.QueueForegroundGroup();
             notifyIcon1.Visible = false;
         }
         public void OcultarParaTray()
         {
             // Oculta o master
-            this.Hide();
-            this.ShowInTaskbar = false;
-
             DockManager.HideAll();
+            this.Hide();
+
 
             notifyIcon1.Visible = true;
         }
@@ -277,7 +288,7 @@ namespace Master
         {
             Master.biblioteca.MenuSistema = collapsed;
             bool previewOpen = Master.biblioteca.DockManager.IsVisible<Master.Forms.ScreenRecorderPreviewForm>();
-            bool editorOpen = Master.biblioteca.DockManager.IsVisible<Master.Forms.DesktopHudEditorForm>();
+            bool editorOpen = Master.biblioteca.DockManager.IsVisible<Master.Forms.DesktopHudEditorForm>() || _taskbarEditor != null;
             int gap = 12;
             int menuW = collapsed ? 35 : 234;
             int sistemasW = 520;
@@ -308,6 +319,7 @@ namespace Master
             {
                 DockManager.UpdateOffset<Master.Forms.DesktopHudEditorForm>(offsetSide, gap);
             }
+            _taskbarEditor?.SetBounds(offsetSide, gap, Master.Forms.AuxiliaryTaskbarEditor.SideWidth, 430);
 
             SyncDesin();
             this.Invalidate();
@@ -315,6 +327,7 @@ namespace Master
 
         public void SetPreviewVisible(bool visible)
         {
+            if (visible) RemoveAuxiliaryTaskbarEditor();
             bool collapsed = Master.biblioteca.MenuSistema;
             int gap = 12;
             int menuW = collapsed ? 35 : 234;
@@ -349,7 +362,8 @@ namespace Master
             else
             {
                 DockManager.Hide<Master.Forms.ScreenRecorderPreviewForm>();
-                this.Width = offsetSistemas + sistemasW + gap;
+                this.Width = _taskbarEditor == null ? offsetSistemas + sistemasW + gap :
+                    offsetPreview + Master.Forms.AuxiliaryTaskbarEditor.SideWidth + gap;
             }
 
             this.Height = gap + 430 + gap; // 454
@@ -357,8 +371,60 @@ namespace Master
             this.Invalidate();
         }
 
-        public void SetWidgetEditorVisible(bool visible, HudWidgetConfig? config = null, Action? onSaved = null)
+        public void SetWidgetEditorVisible(bool visible, HudWidgetConfig? config = null, Action? onSaved = null) =>
+            SetHudEditorVisible(visible && config != null ? editor => editor.LoadConfig(config, onSaved ?? (() => { })) : null);
+
+        internal void EditShortcutBarAppearance(ShortcutBarConfig bar, Action<ShortcutBarConfig> onSaved) =>
+            SetHudEditorVisible(editor => editor.LoadShortcutBar(bar, onSaved));
+
+        internal void EditDesktopCardAppearance(DesktopCardConfig card, Action<HudWidgetConfig> onSaved) =>
+            SetHudEditorVisible(editor => editor.LoadDesktopCard(card, onSaved));
+
+        internal void EditAuxiliaryTaskbar(AuxiliaryTaskbarConfig bar, Action<AuxiliaryTaskbarConfig> save)
         {
+            if (!Visible || WindowState == FormWindowState.Minimized) RestaurarForm();
+            if (_taskbarEditorId == bar.Id && _taskbarEditor != null)
+            {
+                Activate();
+                _taskbarEditor.Focus();
+                return;
+            }
+            RemoveAuxiliaryTaskbarEditor();
+            DockManager.Hide<Master.Forms.DesktopHudEditorForm>();
+            DockManager.Hide<Master.Forms.ScreenRecorderPreviewForm>();
+            Master.biblioteca._formSystem?.SyncPreviewToggle(false);
+            var editor = new Master.Forms.AuxiliaryTaskbarEditor(bar, draft =>
+            {
+                CloseAuxiliaryTaskbarEditor();
+                save(draft);
+            }, () => CloseAuxiliaryTaskbarEditor());
+            _taskbarEditor = editor;
+            _taskbarEditorId = bar.Id;
+            Controls.Add(editor);
+            SizeForm(Master.biblioteca.MenuSistema);
+            var area = Screen.FromControl(this).WorkingArea;
+            if (Right > area.Right) Left = Math.Max(area.Left, area.Right - Width);
+            editor.BringToFront();
+            Activate();
+        }
+
+        internal void CloseAuxiliaryTaskbarEditor(string? id = null)
+        {
+            if (_taskbarEditor == null || id != null && id != _taskbarEditorId) return;
+            RemoveAuxiliaryTaskbarEditor();
+            SizeForm(Master.biblioteca.MenuSistema);
+        }
+
+        private void RemoveAuxiliaryTaskbarEditor()
+        {
+            _taskbarEditor?.Dispose();
+            _taskbarEditor = null;
+            _taskbarEditorId = null;
+        }
+
+        private void SetHudEditorVisible(Action<Master.Forms.DesktopHudEditorForm>? configure)
+        {
+            RemoveAuxiliaryTaskbarEditor();
             bool collapsed = Master.biblioteca.MenuSistema;
             int gap = 12;
             int menuW = collapsed ? 35 : 234;
@@ -372,7 +438,7 @@ namespace Master
             DockManager.UpdateOffset<FormMenu>(offsetMenu, gap);
             DockManager.UpdateOffset<Sistemas>(offsetSistemas, gap);
 
-            if (visible && config != null)
+            if (configure != null)
             {
                 // Se a pré-visualização de gravação estiver aberta, fecha
                 if (Master.biblioteca.DockManager.IsVisible<Master.Forms.ScreenRecorderPreviewForm>())
@@ -382,7 +448,7 @@ namespace Master
 
                 var editorForm = DockManager.Show<Master.Forms.DesktopHudEditorForm>(offsetEditor, gap);
                 DockManager.UpdateOffset<Master.Forms.DesktopHudEditorForm>(offsetEditor, gap);
-                editorForm.LoadConfig(config, onSaved ?? (() => { }));
+                configure(editorForm);
                 editorForm.OnCloseRequested = () =>
                 {
                     SetWidgetEditorVisible(false);
@@ -431,6 +497,11 @@ namespace Master
                 prevForm.Cfg_Style();
                 prevForm.Invalidate();
             }
+
+            var editor = Master.biblioteca.DockManager.Get<Master.Forms.DesktopHudEditorForm>();
+            if (editor is { IsDisposed: false })
+                editor.Cfg_Style();
+            _taskbarEditor?.ApplyTheme();
 
             RefreshTrayMenu();
         }
@@ -546,6 +617,7 @@ namespace Master
                 RefreshTrayMenu();
             };
 
+            SetupTrayActions();
             contextMenuStrip1.Opening += (s, e) => RefreshTrayMenu();
             RefreshTrayMenu();
         }
@@ -620,6 +692,8 @@ namespace Master
             ferramentasToolStripMenuItem.DropDownItems.Add(colorPickerMenuItem);
             ferramentasToolStripMenuItem.DropDownItems.Add(new ToolStripSeparator());
             ferramentasToolStripMenuItem.DropDownItems.Add(gravadorMenuItem);
+            RefreshTrayActions();
+            ferramentasToolStripMenuItem.DropDownItems.Add(_trayGame);
 
             // 2. Idioma
             idiomaToolStripMenuItem.Text = "  " + LanguageManager.Get("rato.context.language");
@@ -648,6 +722,7 @@ namespace Master
             // 3. Montagem da raiz do Menu
             contextMenuStrip1.Items.Clear();
             contextMenuStrip1.Items.Add(ferramentasToolStripMenuItem);
+            contextMenuStrip1.Items.Add(_trayProfiles);
             contextMenuStrip1.Items.Add(idiomaToolStripMenuItem);
             contextMenuStrip1.Items.Add(separatorTray);
             contextMenuStrip1.Items.Add(abrirToolStripMenuItem);
@@ -670,21 +745,5 @@ namespace Master
         #endregion
 
 
-        //  Botao para teste!
-        private void button4_Click(object sender, EventArgs e)
-        {
-            //  Teste dos Forms!
-            Master.biblioteca._formMenu = DockManager.Show<FormMenu>(12, 8);
-            Master.biblioteca._formSystem = DockManager.Show<Sistemas>(258, 8);
-
-            //  Teste Dos Notfys!
-            Master.biblioteca.Notification("success", "Sucesso", "Funcionou certinho!!");
-            Master.biblioteca.Notification("info", "Info", "Funcionou certinho!!");
-            Master.biblioteca.Notification("warning", "Alerta", "Funcionou certinho!!");
-            Master.biblioteca.Notification("error", "Erro", "Funcionou certinho!!");
-
-            Master.biblioteca.Notification("success", "Sucesso", "Sistema pronto!");
-            //ApplyLanguageAll();
-        }
     }
 }

@@ -137,26 +137,7 @@ namespace Master.Forms
             _closeTimer.Stop();
         }
 
-        public void ApplyTheme(bool isDark)
-        {
-            Color bg = isDark ? Color.FromArgb(40, 40, 40) : Color.FromArgb(224, 224, 224);
-            Color fg = isDark ? Color.White : Color.Black;
-            Color btnHover = isDark ? Color.FromArgb(55, 55, 60) : Color.FromArgb(205, 205, 210);
-
-            this.BackColor = bg;
-
-            _btnColorPicker.BackColor = bg;
-            _btnColorPicker.ForeColor = fg;
-            _btnColorPicker.IconColor = fg;
-            _btnColorPicker.FlatAppearance.MouseOverBackColor = btnHover;
-
-            _btnScreenRecorder.BackColor = bg;
-            _btnScreenRecorder.ForeColor = fg;
-            _btnScreenRecorder.IconColor = fg;
-            _btnScreenRecorder.FlatAppearance.MouseOverBackColor = btnHover;
-
-            this.Invalidate();
-        }
+        public void ApplyTheme(bool isDark) => Master.Controls.PanelTheme.Apply(this);
 
         public void ApplyLanguage()
         {

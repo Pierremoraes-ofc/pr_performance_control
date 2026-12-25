@@ -1,4 +1,4 @@
-﻿{
+{
   "rato": {
     "tooltip": {
       "picHide": "Ocultar Menu",
@@ -82,7 +82,8 @@
       "filename": "Nome do Arquivo:",
       "group_audio": "Opções de Áudio",
       "input": "Entrada:",
-      "separate_audio": "Gravar áudio em arquivo separado (.wav)",
+      "separate_audio": "Salvar WAVs separados",
+      "audio_tracks": "Faixas de áudio…",
       "volume_mixer": "Mixer Volume",
       "audio_devices": "Disp. de Áudio",
       "group_video": "Opções de Vídeo",
@@ -99,6 +100,7 @@
     },
     "setting": {
       "label_language": "Idioma:",
+      "keep_widgets_on_desktop": "Manter widgets no Win+D",
       "checkBox_start_system": "Iniciar com o Windows",
       "button_background_color": "Cor de Fundo",
       "button_border_color": "Cor da Borda",

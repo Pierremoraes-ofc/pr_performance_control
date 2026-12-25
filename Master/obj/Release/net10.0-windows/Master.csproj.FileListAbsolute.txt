@@ -1,0 +1,301 @@
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Release\net10.0-windows\Data\cpu-identities.json.gz
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Release\net10.0-windows\Data\gpu-specifications.json.gz
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Release\net10.0-windows\Data\manifest.json
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Release\net10.0-windows\Data\pci.ids.gz
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Release\net10.0-windows\Dependencies\LibreHardwareMonitor\LICENSE-LGPL-2.1.txt
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Release\net10.0-windows\Dependencies\LibreHardwareMonitor\LICENSE-MPL-2.0.txt
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Release\net10.0-windows\Dependencies\LibreHardwareMonitor\NOTICE.txt
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Release\net10.0-windows\Dependencies\LibreHardwareMonitor\THIRD-PARTY-NOTICES.txt
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Release\net10.0-windows\Dependencies\PresentMon\CX-PresentMon-2.6.1-x64.exe
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Release\net10.0-windows\Dependencies\PresentMon\license.txt
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Release\net10.0-windows\Dependencies\PresentMon\README.md
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Release\net10.0-windows\Preferences\Language\English-USA.json
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Release\net10.0-windows\Preferences\Language\Espanol-ES.json
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Release\net10.0-windows\Preferences\Language\Francais-FR.json
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Release\net10.0-windows\Preferences\Language\Portugues-BR.json
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Release\net10.0-windows\Resources\app.ico
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Release\net10.0-windows\Resources\error.png
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Release\net10.0-windows\Resources\info.png
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Release\net10.0-windows\Resources\logo_dark.png
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Release\net10.0-windows\Resources\logo_white.png
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Release\net10.0-windows\Resources\success.png
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Release\net10.0-windows\Resources\warning.png
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Release\net10.0-windows\PR-PerformanceControl.exe
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Release\net10.0-windows\PR-PerformanceControl.deps.json
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Release\net10.0-windows\PR-PerformanceControl.runtimeconfig.json
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Release\net10.0-windows\PR-PerformanceControl.dll
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Release\net10.0-windows\PR-PerformanceControl.pdb
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Release\net10.0-windows\FontAwesome.Sharp.dll
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Release\net10.0-windows\NAudio.dll
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Release\net10.0-windows\NAudio.Core.dll
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Release\net10.0-windows\NAudio.Midi.dll
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Release\net10.0-windows\NAudio.Wasapi.dll
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Release\net10.0-windows\NAudio.WinMM.dll
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Release\net10.0-windows\SharpAvi.dll
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Release\net10.0-windows\System.CodeDom.dll
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Release\net10.0-windows\System.Management.dll
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Release\net10.0-windows\System.Numerics.Tensors.dll
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Release\net10.0-windows\runtimes\win\lib\net10.0\System.Management.dll
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Release\net10.0-windows\LibreHardwareMonitorLib.dll
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\obj\Release\net10.0-windows\Master.csproj.AssemblyReference.cache
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\obj\Release\net10.0-windows\Master.FormMenu.resources
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\obj\Release\net10.0-windows\Master.MasterForm.resources
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\obj\Release\net10.0-windows\MouseOverlay.resources
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\obj\Release\net10.0-windows\Master.Properties.Resources.resources
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\obj\Release\net10.0-windows\Master.Sistemas.resources
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\obj\Release\net10.0-windows\Master.Toast.resources
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\obj\Release\net10.0-windows\Master.csproj.GenerateResource.cache
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\obj\Release\net10.0-windows\Master.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\obj\Release\net10.0-windows\Master.AssemblyInfoInputs.cache
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\obj\Release\net10.0-windows\Master.AssemblyInfo.cs
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\obj\Release\net10.0-windows\Master.csproj.CoreCompileInputs.cache
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\obj\Release\net10.0-windows\Master.csproj.Up2Date
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\obj\Release\net10.0-windows\PR-PerformanceControl.dll
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\obj\Release\net10.0-windows\refint\PR-PerformanceControl.dll
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\obj\Release\net10.0-windows\PR-PerformanceControl.pdb
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\obj\Release\net10.0-windows\Master.genruntimeconfig.cache
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\obj\Release\net10.0-windows\ref\PR-PerformanceControl.dll
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{ecfb356e-4032-4228-80a6-17f2b49a8152}\Temp\pr-media-widget-check-6d78f6701e0f48e49ba899350c9ffeb7\app\Data\cpu-identities.json.gz
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{ecfb356e-4032-4228-80a6-17f2b49a8152}\Temp\pr-media-widget-check-6d78f6701e0f48e49ba899350c9ffeb7\app\Data\gpu-specifications.json.gz
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{ecfb356e-4032-4228-80a6-17f2b49a8152}\Temp\pr-media-widget-check-6d78f6701e0f48e49ba899350c9ffeb7\app\Data\manifest.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{ecfb356e-4032-4228-80a6-17f2b49a8152}\Temp\pr-media-widget-check-6d78f6701e0f48e49ba899350c9ffeb7\app\Data\pci.ids.gz
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{ecfb356e-4032-4228-80a6-17f2b49a8152}\Temp\pr-media-widget-check-6d78f6701e0f48e49ba899350c9ffeb7\app\Dependencies\LibreHardwareMonitor\LICENSE-LGPL-2.1.txt
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{ecfb356e-4032-4228-80a6-17f2b49a8152}\Temp\pr-media-widget-check-6d78f6701e0f48e49ba899350c9ffeb7\app\Dependencies\LibreHardwareMonitor\LICENSE-MPL-2.0.txt
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{ecfb356e-4032-4228-80a6-17f2b49a8152}\Temp\pr-media-widget-check-6d78f6701e0f48e49ba899350c9ffeb7\app\Dependencies\LibreHardwareMonitor\NOTICE.txt
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{ecfb356e-4032-4228-80a6-17f2b49a8152}\Temp\pr-media-widget-check-6d78f6701e0f48e49ba899350c9ffeb7\app\Dependencies\LibreHardwareMonitor\THIRD-PARTY-NOTICES.txt
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{ecfb356e-4032-4228-80a6-17f2b49a8152}\Temp\pr-media-widget-check-6d78f6701e0f48e49ba899350c9ffeb7\app\Dependencies\PresentMon\CX-PresentMon-2.6.1-x64.exe
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{ecfb356e-4032-4228-80a6-17f2b49a8152}\Temp\pr-media-widget-check-6d78f6701e0f48e49ba899350c9ffeb7\app\Dependencies\PresentMon\license.txt
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{ecfb356e-4032-4228-80a6-17f2b49a8152}\Temp\pr-media-widget-check-6d78f6701e0f48e49ba899350c9ffeb7\app\Dependencies\PresentMon\README.md
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{ecfb356e-4032-4228-80a6-17f2b49a8152}\Temp\pr-media-widget-check-6d78f6701e0f48e49ba899350c9ffeb7\app\Preferences\Language\English-USA.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{ecfb356e-4032-4228-80a6-17f2b49a8152}\Temp\pr-media-widget-check-6d78f6701e0f48e49ba899350c9ffeb7\app\Preferences\Language\Espanol-ES.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{ecfb356e-4032-4228-80a6-17f2b49a8152}\Temp\pr-media-widget-check-6d78f6701e0f48e49ba899350c9ffeb7\app\Preferences\Language\Francais-FR.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{ecfb356e-4032-4228-80a6-17f2b49a8152}\Temp\pr-media-widget-check-6d78f6701e0f48e49ba899350c9ffeb7\app\Preferences\Language\Portugues-BR.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{ecfb356e-4032-4228-80a6-17f2b49a8152}\Temp\pr-media-widget-check-6d78f6701e0f48e49ba899350c9ffeb7\app\Resources\app.ico
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{ecfb356e-4032-4228-80a6-17f2b49a8152}\Temp\pr-media-widget-check-6d78f6701e0f48e49ba899350c9ffeb7\app\Resources\error.png
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{ecfb356e-4032-4228-80a6-17f2b49a8152}\Temp\pr-media-widget-check-6d78f6701e0f48e49ba899350c9ffeb7\app\Resources\info.png
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{ecfb356e-4032-4228-80a6-17f2b49a8152}\Temp\pr-media-widget-check-6d78f6701e0f48e49ba899350c9ffeb7\app\Resources\logo_dark.png
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{ecfb356e-4032-4228-80a6-17f2b49a8152}\Temp\pr-media-widget-check-6d78f6701e0f48e49ba899350c9ffeb7\app\Resources\logo_white.png
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{ecfb356e-4032-4228-80a6-17f2b49a8152}\Temp\pr-media-widget-check-6d78f6701e0f48e49ba899350c9ffeb7\app\Resources\success.png
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{ecfb356e-4032-4228-80a6-17f2b49a8152}\Temp\pr-media-widget-check-6d78f6701e0f48e49ba899350c9ffeb7\app\Resources\warning.png
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{ecfb356e-4032-4228-80a6-17f2b49a8152}\Temp\pr-media-widget-check-6d78f6701e0f48e49ba899350c9ffeb7\app\PR-PerformanceControl.exe
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{ecfb356e-4032-4228-80a6-17f2b49a8152}\Temp\pr-media-widget-check-6d78f6701e0f48e49ba899350c9ffeb7\app\PR-PerformanceControl.deps.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{ecfb356e-4032-4228-80a6-17f2b49a8152}\Temp\pr-media-widget-check-6d78f6701e0f48e49ba899350c9ffeb7\app\PR-PerformanceControl.runtimeconfig.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{ecfb356e-4032-4228-80a6-17f2b49a8152}\Temp\pr-media-widget-check-6d78f6701e0f48e49ba899350c9ffeb7\app\PR-PerformanceControl.dll
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{ecfb356e-4032-4228-80a6-17f2b49a8152}\Temp\pr-media-widget-check-6d78f6701e0f48e49ba899350c9ffeb7\app\PR-PerformanceControl.pdb
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{23e5289f-7db1-4456-be26-f34ec1192776}\Temp\pr-media-widget-check-653dccd616684216863e52739e3145f2\app\Data\cpu-identities.json.gz
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{23e5289f-7db1-4456-be26-f34ec1192776}\Temp\pr-media-widget-check-653dccd616684216863e52739e3145f2\app\Data\gpu-specifications.json.gz
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{23e5289f-7db1-4456-be26-f34ec1192776}\Temp\pr-media-widget-check-653dccd616684216863e52739e3145f2\app\Data\manifest.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{23e5289f-7db1-4456-be26-f34ec1192776}\Temp\pr-media-widget-check-653dccd616684216863e52739e3145f2\app\Data\pci.ids.gz
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{23e5289f-7db1-4456-be26-f34ec1192776}\Temp\pr-media-widget-check-653dccd616684216863e52739e3145f2\app\Dependencies\LibreHardwareMonitor\LICENSE-LGPL-2.1.txt
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{23e5289f-7db1-4456-be26-f34ec1192776}\Temp\pr-media-widget-check-653dccd616684216863e52739e3145f2\app\Dependencies\LibreHardwareMonitor\LICENSE-MPL-2.0.txt
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{23e5289f-7db1-4456-be26-f34ec1192776}\Temp\pr-media-widget-check-653dccd616684216863e52739e3145f2\app\Dependencies\LibreHardwareMonitor\NOTICE.txt
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{23e5289f-7db1-4456-be26-f34ec1192776}\Temp\pr-media-widget-check-653dccd616684216863e52739e3145f2\app\Dependencies\LibreHardwareMonitor\THIRD-PARTY-NOTICES.txt
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{23e5289f-7db1-4456-be26-f34ec1192776}\Temp\pr-media-widget-check-653dccd616684216863e52739e3145f2\app\Dependencies\PresentMon\CX-PresentMon-2.6.1-x64.exe
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{23e5289f-7db1-4456-be26-f34ec1192776}\Temp\pr-media-widget-check-653dccd616684216863e52739e3145f2\app\Dependencies\PresentMon\license.txt
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{23e5289f-7db1-4456-be26-f34ec1192776}\Temp\pr-media-widget-check-653dccd616684216863e52739e3145f2\app\Dependencies\PresentMon\README.md
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{23e5289f-7db1-4456-be26-f34ec1192776}\Temp\pr-media-widget-check-653dccd616684216863e52739e3145f2\app\Preferences\Language\English-USA.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{23e5289f-7db1-4456-be26-f34ec1192776}\Temp\pr-media-widget-check-653dccd616684216863e52739e3145f2\app\Preferences\Language\Espanol-ES.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{23e5289f-7db1-4456-be26-f34ec1192776}\Temp\pr-media-widget-check-653dccd616684216863e52739e3145f2\app\Preferences\Language\Francais-FR.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{23e5289f-7db1-4456-be26-f34ec1192776}\Temp\pr-media-widget-check-653dccd616684216863e52739e3145f2\app\Preferences\Language\Portugues-BR.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{23e5289f-7db1-4456-be26-f34ec1192776}\Temp\pr-media-widget-check-653dccd616684216863e52739e3145f2\app\Resources\app.ico
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{23e5289f-7db1-4456-be26-f34ec1192776}\Temp\pr-media-widget-check-653dccd616684216863e52739e3145f2\app\Resources\error.png
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{23e5289f-7db1-4456-be26-f34ec1192776}\Temp\pr-media-widget-check-653dccd616684216863e52739e3145f2\app\Resources\info.png
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{23e5289f-7db1-4456-be26-f34ec1192776}\Temp\pr-media-widget-check-653dccd616684216863e52739e3145f2\app\Resources\logo_dark.png
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{23e5289f-7db1-4456-be26-f34ec1192776}\Temp\pr-media-widget-check-653dccd616684216863e52739e3145f2\app\Resources\logo_white.png
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{23e5289f-7db1-4456-be26-f34ec1192776}\Temp\pr-media-widget-check-653dccd616684216863e52739e3145f2\app\Resources\success.png
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{23e5289f-7db1-4456-be26-f34ec1192776}\Temp\pr-media-widget-check-653dccd616684216863e52739e3145f2\app\Resources\warning.png
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{23e5289f-7db1-4456-be26-f34ec1192776}\Temp\pr-media-widget-check-653dccd616684216863e52739e3145f2\app\PR-PerformanceControl.exe
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{23e5289f-7db1-4456-be26-f34ec1192776}\Temp\pr-media-widget-check-653dccd616684216863e52739e3145f2\app\PR-PerformanceControl.deps.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{23e5289f-7db1-4456-be26-f34ec1192776}\Temp\pr-media-widget-check-653dccd616684216863e52739e3145f2\app\PR-PerformanceControl.runtimeconfig.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{23e5289f-7db1-4456-be26-f34ec1192776}\Temp\pr-media-widget-check-653dccd616684216863e52739e3145f2\app\PR-PerformanceControl.dll
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{23e5289f-7db1-4456-be26-f34ec1192776}\Temp\pr-media-widget-check-653dccd616684216863e52739e3145f2\app\PR-PerformanceControl.pdb
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{9ccccdc3-c80d-4369-85cf-300cf8b0ba69}\Temp\pr-media-widget-check-b842077cc8a840ca96fae29bf822985a\app\Data\cpu-identities.json.gz
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{9ccccdc3-c80d-4369-85cf-300cf8b0ba69}\Temp\pr-media-widget-check-b842077cc8a840ca96fae29bf822985a\app\Data\gpu-specifications.json.gz
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{9ccccdc3-c80d-4369-85cf-300cf8b0ba69}\Temp\pr-media-widget-check-b842077cc8a840ca96fae29bf822985a\app\Data\manifest.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{9ccccdc3-c80d-4369-85cf-300cf8b0ba69}\Temp\pr-media-widget-check-b842077cc8a840ca96fae29bf822985a\app\Data\pci.ids.gz
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{9ccccdc3-c80d-4369-85cf-300cf8b0ba69}\Temp\pr-media-widget-check-b842077cc8a840ca96fae29bf822985a\app\Dependencies\LibreHardwareMonitor\LICENSE-LGPL-2.1.txt
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{9ccccdc3-c80d-4369-85cf-300cf8b0ba69}\Temp\pr-media-widget-check-b842077cc8a840ca96fae29bf822985a\app\Dependencies\LibreHardwareMonitor\LICENSE-MPL-2.0.txt
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{9ccccdc3-c80d-4369-85cf-300cf8b0ba69}\Temp\pr-media-widget-check-b842077cc8a840ca96fae29bf822985a\app\Dependencies\LibreHardwareMonitor\NOTICE.txt
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{9ccccdc3-c80d-4369-85cf-300cf8b0ba69}\Temp\pr-media-widget-check-b842077cc8a840ca96fae29bf822985a\app\Dependencies\LibreHardwareMonitor\THIRD-PARTY-NOTICES.txt
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{9ccccdc3-c80d-4369-85cf-300cf8b0ba69}\Temp\pr-media-widget-check-b842077cc8a840ca96fae29bf822985a\app\Dependencies\PresentMon\CX-PresentMon-2.6.1-x64.exe
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{9ccccdc3-c80d-4369-85cf-300cf8b0ba69}\Temp\pr-media-widget-check-b842077cc8a840ca96fae29bf822985a\app\Dependencies\PresentMon\license.txt
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{9ccccdc3-c80d-4369-85cf-300cf8b0ba69}\Temp\pr-media-widget-check-b842077cc8a840ca96fae29bf822985a\app\Dependencies\PresentMon\README.md
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{9ccccdc3-c80d-4369-85cf-300cf8b0ba69}\Temp\pr-media-widget-check-b842077cc8a840ca96fae29bf822985a\app\Preferences\Language\English-USA.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{9ccccdc3-c80d-4369-85cf-300cf8b0ba69}\Temp\pr-media-widget-check-b842077cc8a840ca96fae29bf822985a\app\Preferences\Language\Espanol-ES.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{9ccccdc3-c80d-4369-85cf-300cf8b0ba69}\Temp\pr-media-widget-check-b842077cc8a840ca96fae29bf822985a\app\Preferences\Language\Francais-FR.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{9ccccdc3-c80d-4369-85cf-300cf8b0ba69}\Temp\pr-media-widget-check-b842077cc8a840ca96fae29bf822985a\app\Preferences\Language\Portugues-BR.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{9ccccdc3-c80d-4369-85cf-300cf8b0ba69}\Temp\pr-media-widget-check-b842077cc8a840ca96fae29bf822985a\app\Resources\app.ico
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{9ccccdc3-c80d-4369-85cf-300cf8b0ba69}\Temp\pr-media-widget-check-b842077cc8a840ca96fae29bf822985a\app\Resources\error.png
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{9ccccdc3-c80d-4369-85cf-300cf8b0ba69}\Temp\pr-media-widget-check-b842077cc8a840ca96fae29bf822985a\app\Resources\info.png
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{9ccccdc3-c80d-4369-85cf-300cf8b0ba69}\Temp\pr-media-widget-check-b842077cc8a840ca96fae29bf822985a\app\Resources\logo_dark.png
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{9ccccdc3-c80d-4369-85cf-300cf8b0ba69}\Temp\pr-media-widget-check-b842077cc8a840ca96fae29bf822985a\app\Resources\logo_white.png
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{9ccccdc3-c80d-4369-85cf-300cf8b0ba69}\Temp\pr-media-widget-check-b842077cc8a840ca96fae29bf822985a\app\Resources\success.png
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{9ccccdc3-c80d-4369-85cf-300cf8b0ba69}\Temp\pr-media-widget-check-b842077cc8a840ca96fae29bf822985a\app\Resources\warning.png
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{9ccccdc3-c80d-4369-85cf-300cf8b0ba69}\Temp\pr-media-widget-check-b842077cc8a840ca96fae29bf822985a\app\PR-PerformanceControl.exe
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{9ccccdc3-c80d-4369-85cf-300cf8b0ba69}\Temp\pr-media-widget-check-b842077cc8a840ca96fae29bf822985a\app\PR-PerformanceControl.deps.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{9ccccdc3-c80d-4369-85cf-300cf8b0ba69}\Temp\pr-media-widget-check-b842077cc8a840ca96fae29bf822985a\app\PR-PerformanceControl.runtimeconfig.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{9ccccdc3-c80d-4369-85cf-300cf8b0ba69}\Temp\pr-media-widget-check-b842077cc8a840ca96fae29bf822985a\app\PR-PerformanceControl.dll
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{9ccccdc3-c80d-4369-85cf-300cf8b0ba69}\Temp\pr-media-widget-check-b842077cc8a840ca96fae29bf822985a\app\PR-PerformanceControl.pdb
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{0df4b771-4ee9-4a3f-8d55-4a1d852a6733}\Temp\PR-Performance-Wave-Release\Data\cpu-identities.json.gz
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{0df4b771-4ee9-4a3f-8d55-4a1d852a6733}\Temp\PR-Performance-Wave-Release\Data\gpu-specifications.json.gz
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{0df4b771-4ee9-4a3f-8d55-4a1d852a6733}\Temp\PR-Performance-Wave-Release\Data\manifest.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{0df4b771-4ee9-4a3f-8d55-4a1d852a6733}\Temp\PR-Performance-Wave-Release\Data\pci.ids.gz
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{0df4b771-4ee9-4a3f-8d55-4a1d852a6733}\Temp\PR-Performance-Wave-Release\Dependencies\LibreHardwareMonitor\LICENSE-LGPL-2.1.txt
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{0df4b771-4ee9-4a3f-8d55-4a1d852a6733}\Temp\PR-Performance-Wave-Release\Dependencies\LibreHardwareMonitor\LICENSE-MPL-2.0.txt
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{0df4b771-4ee9-4a3f-8d55-4a1d852a6733}\Temp\PR-Performance-Wave-Release\Dependencies\LibreHardwareMonitor\NOTICE.txt
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{0df4b771-4ee9-4a3f-8d55-4a1d852a6733}\Temp\PR-Performance-Wave-Release\Dependencies\LibreHardwareMonitor\THIRD-PARTY-NOTICES.txt
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{0df4b771-4ee9-4a3f-8d55-4a1d852a6733}\Temp\PR-Performance-Wave-Release\Dependencies\PresentMon\CX-PresentMon-2.6.1-x64.exe
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{0df4b771-4ee9-4a3f-8d55-4a1d852a6733}\Temp\PR-Performance-Wave-Release\Dependencies\PresentMon\license.txt
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{0df4b771-4ee9-4a3f-8d55-4a1d852a6733}\Temp\PR-Performance-Wave-Release\Dependencies\PresentMon\README.md
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{0df4b771-4ee9-4a3f-8d55-4a1d852a6733}\Temp\PR-Performance-Wave-Release\Preferences\Language\English-USA.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{0df4b771-4ee9-4a3f-8d55-4a1d852a6733}\Temp\PR-Performance-Wave-Release\Preferences\Language\Espanol-ES.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{0df4b771-4ee9-4a3f-8d55-4a1d852a6733}\Temp\PR-Performance-Wave-Release\Preferences\Language\Francais-FR.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{0df4b771-4ee9-4a3f-8d55-4a1d852a6733}\Temp\PR-Performance-Wave-Release\Preferences\Language\Portugues-BR.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{0df4b771-4ee9-4a3f-8d55-4a1d852a6733}\Temp\PR-Performance-Wave-Release\Resources\app.ico
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{0df4b771-4ee9-4a3f-8d55-4a1d852a6733}\Temp\PR-Performance-Wave-Release\Resources\error.png
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{0df4b771-4ee9-4a3f-8d55-4a1d852a6733}\Temp\PR-Performance-Wave-Release\Resources\info.png
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{0df4b771-4ee9-4a3f-8d55-4a1d852a6733}\Temp\PR-Performance-Wave-Release\Resources\logo_dark.png
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{0df4b771-4ee9-4a3f-8d55-4a1d852a6733}\Temp\PR-Performance-Wave-Release\Resources\logo_white.png
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{0df4b771-4ee9-4a3f-8d55-4a1d852a6733}\Temp\PR-Performance-Wave-Release\Resources\success.png
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{0df4b771-4ee9-4a3f-8d55-4a1d852a6733}\Temp\PR-Performance-Wave-Release\Resources\warning.png
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{0df4b771-4ee9-4a3f-8d55-4a1d852a6733}\Temp\PR-Performance-Wave-Release\PR-PerformanceControl.exe
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{0df4b771-4ee9-4a3f-8d55-4a1d852a6733}\Temp\PR-Performance-Wave-Release\PR-PerformanceControl.deps.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{0df4b771-4ee9-4a3f-8d55-4a1d852a6733}\Temp\PR-Performance-Wave-Release\PR-PerformanceControl.runtimeconfig.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{0df4b771-4ee9-4a3f-8d55-4a1d852a6733}\Temp\PR-Performance-Wave-Release\PR-PerformanceControl.dll
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{0df4b771-4ee9-4a3f-8d55-4a1d852a6733}\Temp\PR-Performance-Wave-Release\PR-PerformanceControl.pdb
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{1a5f5e35-1a2c-4c4e-9ad2-c61a51dda5c4}\Temp\PRPerformance-WaveGate-Calibration\Data\cpu-identities.json.gz
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{1a5f5e35-1a2c-4c4e-9ad2-c61a51dda5c4}\Temp\PRPerformance-WaveGate-Calibration\Data\gpu-specifications.json.gz
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{1a5f5e35-1a2c-4c4e-9ad2-c61a51dda5c4}\Temp\PRPerformance-WaveGate-Calibration\Data\manifest.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{1a5f5e35-1a2c-4c4e-9ad2-c61a51dda5c4}\Temp\PRPerformance-WaveGate-Calibration\Data\pci.ids.gz
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{1a5f5e35-1a2c-4c4e-9ad2-c61a51dda5c4}\Temp\PRPerformance-WaveGate-Calibration\Dependencies\LibreHardwareMonitor\LICENSE-LGPL-2.1.txt
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{1a5f5e35-1a2c-4c4e-9ad2-c61a51dda5c4}\Temp\PRPerformance-WaveGate-Calibration\Dependencies\LibreHardwareMonitor\LICENSE-MPL-2.0.txt
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{1a5f5e35-1a2c-4c4e-9ad2-c61a51dda5c4}\Temp\PRPerformance-WaveGate-Calibration\Dependencies\LibreHardwareMonitor\NOTICE.txt
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{1a5f5e35-1a2c-4c4e-9ad2-c61a51dda5c4}\Temp\PRPerformance-WaveGate-Calibration\Dependencies\LibreHardwareMonitor\THIRD-PARTY-NOTICES.txt
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{1a5f5e35-1a2c-4c4e-9ad2-c61a51dda5c4}\Temp\PRPerformance-WaveGate-Calibration\Dependencies\PresentMon\CX-PresentMon-2.6.1-x64.exe
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{1a5f5e35-1a2c-4c4e-9ad2-c61a51dda5c4}\Temp\PRPerformance-WaveGate-Calibration\Dependencies\PresentMon\license.txt
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{1a5f5e35-1a2c-4c4e-9ad2-c61a51dda5c4}\Temp\PRPerformance-WaveGate-Calibration\Dependencies\PresentMon\README.md
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{1a5f5e35-1a2c-4c4e-9ad2-c61a51dda5c4}\Temp\PRPerformance-WaveGate-Calibration\Preferences\Language\English-USA.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{1a5f5e35-1a2c-4c4e-9ad2-c61a51dda5c4}\Temp\PRPerformance-WaveGate-Calibration\Preferences\Language\Espanol-ES.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{1a5f5e35-1a2c-4c4e-9ad2-c61a51dda5c4}\Temp\PRPerformance-WaveGate-Calibration\Preferences\Language\Francais-FR.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{1a5f5e35-1a2c-4c4e-9ad2-c61a51dda5c4}\Temp\PRPerformance-WaveGate-Calibration\Preferences\Language\Portugues-BR.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{1a5f5e35-1a2c-4c4e-9ad2-c61a51dda5c4}\Temp\PRPerformance-WaveGate-Calibration\Resources\app.ico
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{1a5f5e35-1a2c-4c4e-9ad2-c61a51dda5c4}\Temp\PRPerformance-WaveGate-Calibration\Resources\error.png
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{1a5f5e35-1a2c-4c4e-9ad2-c61a51dda5c4}\Temp\PRPerformance-WaveGate-Calibration\Resources\info.png
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{1a5f5e35-1a2c-4c4e-9ad2-c61a51dda5c4}\Temp\PRPerformance-WaveGate-Calibration\Resources\logo_dark.png
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{1a5f5e35-1a2c-4c4e-9ad2-c61a51dda5c4}\Temp\PRPerformance-WaveGate-Calibration\Resources\logo_white.png
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{1a5f5e35-1a2c-4c4e-9ad2-c61a51dda5c4}\Temp\PRPerformance-WaveGate-Calibration\Resources\success.png
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{1a5f5e35-1a2c-4c4e-9ad2-c61a51dda5c4}\Temp\PRPerformance-WaveGate-Calibration\Resources\warning.png
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{1a5f5e35-1a2c-4c4e-9ad2-c61a51dda5c4}\Temp\PRPerformance-WaveGate-Calibration\PR-PerformanceControl.exe
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{1a5f5e35-1a2c-4c4e-9ad2-c61a51dda5c4}\Temp\PRPerformance-WaveGate-Calibration\PR-PerformanceControl.deps.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{1a5f5e35-1a2c-4c4e-9ad2-c61a51dda5c4}\Temp\PRPerformance-WaveGate-Calibration\PR-PerformanceControl.runtimeconfig.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{1a5f5e35-1a2c-4c4e-9ad2-c61a51dda5c4}\Temp\PRPerformance-WaveGate-Calibration\PR-PerformanceControl.dll
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{1a5f5e35-1a2c-4c4e-9ad2-c61a51dda5c4}\Temp\PRPerformance-WaveGate-Calibration\PR-PerformanceControl.pdb
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{25fcb635-895f-451f-a05b-c6307a3c5012}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Data\cpu-identities.json.gz
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{25fcb635-895f-451f-a05b-c6307a3c5012}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Data\gpu-specifications.json.gz
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{25fcb635-895f-451f-a05b-c6307a3c5012}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Data\manifest.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{25fcb635-895f-451f-a05b-c6307a3c5012}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Data\pci.ids.gz
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{25fcb635-895f-451f-a05b-c6307a3c5012}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Dependencies\LibreHardwareMonitor\LICENSE-LGPL-2.1.txt
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{25fcb635-895f-451f-a05b-c6307a3c5012}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Dependencies\LibreHardwareMonitor\LICENSE-MPL-2.0.txt
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{25fcb635-895f-451f-a05b-c6307a3c5012}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Dependencies\LibreHardwareMonitor\NOTICE.txt
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{25fcb635-895f-451f-a05b-c6307a3c5012}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Dependencies\LibreHardwareMonitor\THIRD-PARTY-NOTICES.txt
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{25fcb635-895f-451f-a05b-c6307a3c5012}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Dependencies\PresentMon\CX-PresentMon-2.6.1-x64.exe
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{25fcb635-895f-451f-a05b-c6307a3c5012}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Dependencies\PresentMon\license.txt
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{25fcb635-895f-451f-a05b-c6307a3c5012}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Dependencies\PresentMon\README.md
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{25fcb635-895f-451f-a05b-c6307a3c5012}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Preferences\Language\English-USA.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{25fcb635-895f-451f-a05b-c6307a3c5012}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Preferences\Language\Espanol-ES.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{25fcb635-895f-451f-a05b-c6307a3c5012}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Preferences\Language\Francais-FR.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{25fcb635-895f-451f-a05b-c6307a3c5012}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Preferences\Language\Portugues-BR.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{25fcb635-895f-451f-a05b-c6307a3c5012}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Resources\app.ico
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{25fcb635-895f-451f-a05b-c6307a3c5012}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Resources\error.png
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{25fcb635-895f-451f-a05b-c6307a3c5012}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Resources\info.png
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{25fcb635-895f-451f-a05b-c6307a3c5012}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Resources\logo_dark.png
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{25fcb635-895f-451f-a05b-c6307a3c5012}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Resources\logo_white.png
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{25fcb635-895f-451f-a05b-c6307a3c5012}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Resources\success.png
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{25fcb635-895f-451f-a05b-c6307a3c5012}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Resources\warning.png
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{25fcb635-895f-451f-a05b-c6307a3c5012}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\PR-PerformanceControl.exe
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{25fcb635-895f-451f-a05b-c6307a3c5012}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\PR-PerformanceControl.deps.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{25fcb635-895f-451f-a05b-c6307a3c5012}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\PR-PerformanceControl.runtimeconfig.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{25fcb635-895f-451f-a05b-c6307a3c5012}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\PR-PerformanceControl.dll
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{25fcb635-895f-451f-a05b-c6307a3c5012}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\PR-PerformanceControl.pdb
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{79b5302d-9d4d-4204-ab1e-9e6e860e80d0}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Data\cpu-identities.json.gz
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{79b5302d-9d4d-4204-ab1e-9e6e860e80d0}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Data\gpu-specifications.json.gz
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{79b5302d-9d4d-4204-ab1e-9e6e860e80d0}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Data\manifest.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{79b5302d-9d4d-4204-ab1e-9e6e860e80d0}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Data\pci.ids.gz
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{79b5302d-9d4d-4204-ab1e-9e6e860e80d0}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Dependencies\LibreHardwareMonitor\LICENSE-LGPL-2.1.txt
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{79b5302d-9d4d-4204-ab1e-9e6e860e80d0}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Dependencies\LibreHardwareMonitor\LICENSE-MPL-2.0.txt
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{79b5302d-9d4d-4204-ab1e-9e6e860e80d0}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Dependencies\LibreHardwareMonitor\NOTICE.txt
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{79b5302d-9d4d-4204-ab1e-9e6e860e80d0}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Dependencies\LibreHardwareMonitor\THIRD-PARTY-NOTICES.txt
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{79b5302d-9d4d-4204-ab1e-9e6e860e80d0}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Dependencies\PresentMon\CX-PresentMon-2.6.1-x64.exe
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{79b5302d-9d4d-4204-ab1e-9e6e860e80d0}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Dependencies\PresentMon\license.txt
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{79b5302d-9d4d-4204-ab1e-9e6e860e80d0}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Dependencies\PresentMon\README.md
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{79b5302d-9d4d-4204-ab1e-9e6e860e80d0}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Preferences\Language\English-USA.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{79b5302d-9d4d-4204-ab1e-9e6e860e80d0}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Preferences\Language\Espanol-ES.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{79b5302d-9d4d-4204-ab1e-9e6e860e80d0}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Preferences\Language\Francais-FR.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{79b5302d-9d4d-4204-ab1e-9e6e860e80d0}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Preferences\Language\Portugues-BR.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{79b5302d-9d4d-4204-ab1e-9e6e860e80d0}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Resources\app.ico
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{79b5302d-9d4d-4204-ab1e-9e6e860e80d0}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Resources\error.png
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{79b5302d-9d4d-4204-ab1e-9e6e860e80d0}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Resources\info.png
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{79b5302d-9d4d-4204-ab1e-9e6e860e80d0}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Resources\logo_dark.png
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{79b5302d-9d4d-4204-ab1e-9e6e860e80d0}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Resources\logo_white.png
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{79b5302d-9d4d-4204-ab1e-9e6e860e80d0}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Resources\success.png
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{79b5302d-9d4d-4204-ab1e-9e6e860e80d0}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Resources\warning.png
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{79b5302d-9d4d-4204-ab1e-9e6e860e80d0}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\PR-PerformanceControl.exe
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{79b5302d-9d4d-4204-ab1e-9e6e860e80d0}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\PR-PerformanceControl.deps.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{79b5302d-9d4d-4204-ab1e-9e6e860e80d0}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\PR-PerformanceControl.runtimeconfig.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{79b5302d-9d4d-4204-ab1e-9e6e860e80d0}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\PR-PerformanceControl.dll
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{79b5302d-9d4d-4204-ab1e-9e6e860e80d0}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\PR-PerformanceControl.pdb
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{1383f72f-2567-408e-bde5-ffca4f240a71}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Data\cpu-identities.json.gz
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{1383f72f-2567-408e-bde5-ffca4f240a71}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Data\gpu-specifications.json.gz
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{1383f72f-2567-408e-bde5-ffca4f240a71}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Data\manifest.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{1383f72f-2567-408e-bde5-ffca4f240a71}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Data\pci.ids.gz
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{1383f72f-2567-408e-bde5-ffca4f240a71}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Dependencies\LibreHardwareMonitor\LICENSE-LGPL-2.1.txt
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{1383f72f-2567-408e-bde5-ffca4f240a71}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Dependencies\LibreHardwareMonitor\LICENSE-MPL-2.0.txt
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{1383f72f-2567-408e-bde5-ffca4f240a71}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Dependencies\LibreHardwareMonitor\NOTICE.txt
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{1383f72f-2567-408e-bde5-ffca4f240a71}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Dependencies\LibreHardwareMonitor\THIRD-PARTY-NOTICES.txt
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{1383f72f-2567-408e-bde5-ffca4f240a71}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Dependencies\PresentMon\CX-PresentMon-2.6.1-x64.exe
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{1383f72f-2567-408e-bde5-ffca4f240a71}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Dependencies\PresentMon\license.txt
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{1383f72f-2567-408e-bde5-ffca4f240a71}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Dependencies\PresentMon\README.md
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{1383f72f-2567-408e-bde5-ffca4f240a71}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Preferences\Language\English-USA.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{1383f72f-2567-408e-bde5-ffca4f240a71}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Preferences\Language\Espanol-ES.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{1383f72f-2567-408e-bde5-ffca4f240a71}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Preferences\Language\Francais-FR.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{1383f72f-2567-408e-bde5-ffca4f240a71}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Preferences\Language\Portugues-BR.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{1383f72f-2567-408e-bde5-ffca4f240a71}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Resources\app.ico
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{1383f72f-2567-408e-bde5-ffca4f240a71}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Resources\error.png
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{1383f72f-2567-408e-bde5-ffca4f240a71}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Resources\info.png
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{1383f72f-2567-408e-bde5-ffca4f240a71}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Resources\logo_dark.png
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{1383f72f-2567-408e-bde5-ffca4f240a71}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Resources\logo_white.png
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{1383f72f-2567-408e-bde5-ffca4f240a71}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Resources\success.png
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{1383f72f-2567-408e-bde5-ffca4f240a71}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Resources\warning.png
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{1383f72f-2567-408e-bde5-ffca4f240a71}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\PR-PerformanceControl.exe
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{1383f72f-2567-408e-bde5-ffca4f240a71}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\PR-PerformanceControl.deps.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{1383f72f-2567-408e-bde5-ffca4f240a71}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\PR-PerformanceControl.runtimeconfig.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{1383f72f-2567-408e-bde5-ffca4f240a71}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\PR-PerformanceControl.dll
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{1383f72f-2567-408e-bde5-ffca4f240a71}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\PR-PerformanceControl.pdb
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{f7566e23-42e2-4ef9-bde3-e30eeb107d51}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Data\cpu-identities.json.gz
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{f7566e23-42e2-4ef9-bde3-e30eeb107d51}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Data\gpu-specifications.json.gz
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{f7566e23-42e2-4ef9-bde3-e30eeb107d51}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Data\manifest.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{f7566e23-42e2-4ef9-bde3-e30eeb107d51}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Data\pci.ids.gz
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{f7566e23-42e2-4ef9-bde3-e30eeb107d51}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Dependencies\LibreHardwareMonitor\LICENSE-LGPL-2.1.txt
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{f7566e23-42e2-4ef9-bde3-e30eeb107d51}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Dependencies\LibreHardwareMonitor\LICENSE-MPL-2.0.txt
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{f7566e23-42e2-4ef9-bde3-e30eeb107d51}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Dependencies\LibreHardwareMonitor\NOTICE.txt
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{f7566e23-42e2-4ef9-bde3-e30eeb107d51}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Dependencies\LibreHardwareMonitor\THIRD-PARTY-NOTICES.txt
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{f7566e23-42e2-4ef9-bde3-e30eeb107d51}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Dependencies\PresentMon\CX-PresentMon-2.6.1-x64.exe
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{f7566e23-42e2-4ef9-bde3-e30eeb107d51}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Dependencies\PresentMon\license.txt
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{f7566e23-42e2-4ef9-bde3-e30eeb107d51}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Dependencies\PresentMon\README.md
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{f7566e23-42e2-4ef9-bde3-e30eeb107d51}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Preferences\Language\English-USA.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{f7566e23-42e2-4ef9-bde3-e30eeb107d51}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Preferences\Language\Espanol-ES.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{f7566e23-42e2-4ef9-bde3-e30eeb107d51}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Preferences\Language\Francais-FR.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{f7566e23-42e2-4ef9-bde3-e30eeb107d51}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Preferences\Language\Portugues-BR.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{f7566e23-42e2-4ef9-bde3-e30eeb107d51}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Resources\app.ico
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{f7566e23-42e2-4ef9-bde3-e30eeb107d51}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Resources\error.png
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{f7566e23-42e2-4ef9-bde3-e30eeb107d51}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Resources\info.png
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{f7566e23-42e2-4ef9-bde3-e30eeb107d51}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Resources\logo_dark.png
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{f7566e23-42e2-4ef9-bde3-e30eeb107d51}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Resources\logo_white.png
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{f7566e23-42e2-4ef9-bde3-e30eeb107d51}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Resources\success.png
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{f7566e23-42e2-4ef9-bde3-e30eeb107d51}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\Resources\warning.png
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{f7566e23-42e2-4ef9-bde3-e30eeb107d51}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\PR-PerformanceControl.exe
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{f7566e23-42e2-4ef9-bde3-e30eeb107d51}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\PR-PerformanceControl.deps.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{f7566e23-42e2-4ef9-bde3-e30eeb107d51}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\PR-PerformanceControl.runtimeconfig.json
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{f7566e23-42e2-4ef9-bde3-e30eeb107d51}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\PR-PerformanceControl.dll
+C:\Users\bruno\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{f7566e23-42e2-4ef9-bde3-e30eeb107d51}\Temp\PRPerformance-AuxiliaryTaskbar-Verify\PR-PerformanceControl.pdb
+C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\bin\Release\net10.0-windows\Resources\buy-me-a-coffee.png

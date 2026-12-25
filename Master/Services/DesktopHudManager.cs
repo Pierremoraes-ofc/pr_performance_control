@@ -8,7 +8,7 @@ using Master.Models;
 
 namespace Master.Services
 {
-    public static class DesktopHudManager
+    public static partial class DesktopHudManager
     {
         private static readonly List<DesktopHudWidgetForm> _openForms = new();
         private static readonly string[] Palette = new[]
@@ -68,6 +68,7 @@ namespace Master.Services
 
         public static void SyncOpenWidgets()
         {
+            MigrateMediaWidget();
             // Fecha formulários que não estão mais na lista ou foram desativados
             for (int i = _openForms.Count - 1; i >= 0; i--)
             {
@@ -78,6 +79,7 @@ namespace Master.Services
                     form.Close();
                     form.Dispose();
                     _openForms.RemoveAt(i);
+                    _selectedWidgetIds.Remove(form.Config.Id);
                 }
             }
 
@@ -93,14 +95,13 @@ namespace Master.Services
                         newForm.Show();
                         _openForms.Add(newForm);
                     }
-                    else
+                    else if (!ReferenceEquals(existing.Config, cfg))
                     {
-                        existing.SetTopMost(cfg.IsTopMost);
-                        existing.SetReversed(cfg.IsReversed);
-                        existing.SetFrozen(cfg.IsFrozen);
+                        existing.ApplyConfig(cfg);
                     }
                 }
             }
+            ApplyWidgetLayers();
         }
 
         private static void CreateDefaultWidgets()
@@ -388,7 +389,19 @@ namespace Master.Services
 
             if (string.Equals(category, "EXTRAS", StringComparison.OrdinalIgnoreCase))
             {
-                if (sensorIds.Contains("extras_calendar"))
+                if (sensorIds.Contains("extras_ascii_logo"))
+                {
+                    widget.GraphStyle = HudGraphStyle.AsciiLogoNeofetch;
+                    widget.Width = 380;
+                    widget.Height = 290;
+                }
+                else if (sensorIds.Contains("extras_notes"))
+                {
+                    widget.GraphStyle = HudGraphStyle.NotesCheatSheet;
+                    widget.Width = 270;
+                    widget.Height = 185;
+                }
+                else if (sensorIds.Contains("extras_calendar"))
                 {
                     widget.GraphStyle = HudGraphStyle.CalendarMonth;
                     widget.Width = 240;
@@ -486,7 +499,19 @@ namespace Master.Services
                         }
                     };
 
-                    if (sId == "extras_calendar")
+                    if (sId == "extras_ascii_logo")
+                    {
+                        indWidget.GraphStyle = HudGraphStyle.AsciiLogoNeofetch;
+                        indWidget.Width = 380;
+                        indWidget.Height = 290;
+                    }
+                    else if (sId == "extras_notes")
+                    {
+                        indWidget.GraphStyle = HudGraphStyle.NotesCheatSheet;
+                        indWidget.Width = 270;
+                        indWidget.Height = 185;
+                    }
+                    else if (sId == "extras_calendar")
                     {
                         indWidget.GraphStyle = HudGraphStyle.CalendarMonth;
                         indWidget.Width = 240;
@@ -583,8 +608,14 @@ namespace Master.Services
             SyncOpenWidgets();
         }
 
+        internal static float ResolveSensorScale(string sensorId) => HardwareMonitorService.Instance.RegisteredSensors
+            .FirstOrDefault(sensor => sensor.Id == sensorId)?.MaxScale ?? 100f;
+
         public static string ResolveSensorLabel(string sensorId)
         {
+            if (sensorId is "cpu_fan" or "mobo_fan_cpu") return "Ventoinha CPU";
+            if (sensorId is "gpu_fan" or "gpu_fan_speed") return "Ventoinha GPU";
+            if (sensorId == "mobo_fan_sys") return "Ventoinhas da placa-mãe";
             if (sensorId == "cpu_total") return "CPU Total";
             if (sensorId == "cpu_service") return "CPU Serviço";
             if (sensorId.StartsWith("cpu_core_") && int.TryParse(sensorId.Substring(9), out int coreNum))
@@ -639,6 +670,8 @@ namespace Master.Services
             if (sensorId == "extras_date") return "Data Completa";
             if (sensorId == "extras_calendar") return "Calendário Mensal";
             if (sensorId == "extras_weather") return "Previsão do Tempo";
+            if (sensorId == "extras_ascii_logo") return "Logo PR Performance";
+            if (sensorId == "extras_notes") return "Anotações e atalhos";
 
             var registered = HardwareMonitorService.Instance.RegisteredSensors.FirstOrDefault(s => s.Id == sensorId);
             return registered?.Name ?? sensorId;
@@ -1129,6 +1162,138 @@ namespace Master.Services
             CreateCustomWidget("Dispositivos USB Conky", "USB", sensors, HudGraphStyle.TextTableConky);
         }
 
+        public static HudWidgetConfig CreateMediaPlayerWidget()
+        {
+            var settings = JsonConfigService.Settings;
+            var widget = NewMediaPlayerWidget();
+            for (int suffix = 2; settings.HudWidgets.Any(existing => existing.Title == widget.Title); suffix++)
+                widget.Title = $"Media Player ({suffix})";
+            settings.HudWidgets.Add(widget);
+            JsonConfigService.SaveSettings();
+            SyncOpenWidgets();
+            return widget;
+        }
+
+        public static HudWidgetConfig CreateAudioWaveWidget()
+        {
+            var area = Screen.PrimaryScreen?.WorkingArea ?? Screen.GetWorkingArea(Point.Empty);
+            const int width = 420, height = 78;
+            var widget = new HudWidgetConfig
+            {
+                Title = "Barra Wave", Category = "EXTRAS", GraphStyle = HudGraphStyle.AudioWave,
+                X = area.Left + (area.Width - width) / 2, Y = area.Bottom - height - 100,
+                Width = width, Height = height, TitleColorHex = "#FFFFFF",
+                AreaOpacity = 0, ShowTitle = false, ShowBorder = false, IsTopMost = false
+            };
+            var widgets = JsonConfigService.Settings.HudWidgets;
+            for (int suffix = 2; widgets.Any(existing => existing.Title == widget.Title); suffix++)
+                widget.Title = $"Barra Wave ({suffix})";
+            widgets.Add(widget);
+            JsonConfigService.SaveSettings();
+            SyncOpenWidgets();
+            return widget;
+        }
+
+        public static HudWidgetConfig CreateTerminalNote()
+        {
+            var area = Screen.PrimaryScreen?.WorkingArea ?? Screen.GetWorkingArea(Point.Empty);
+            const int width = 310, height = 190;
+            const string title = "Nota de terminal";
+            var widget = new HudWidgetConfig
+            {
+                Title = title, Category = "EXTRAS", GraphStyle = HudGraphStyle.NotesCheatSheet, NotesDisplayMode = 2,
+                Width = width, Height = height, X = area.Left + (area.Width - width) / 2,
+                Y = area.Top + (area.Height - height) / 2, ShowTitle = true, ShowBorder = true, IsTopMost = false,
+                BackgroundColorHex = "#101714", AreaOpacity = 245, BorderColorHex = "#37664D",
+                TextFontFamily = "Consolas", TextFontSize = 11, TitleColorHex = "#A5DDC0",
+                NotesLeftColorHex = "#6DE5A1", NotesRightColorHex = "#E0F1E7", NotesRawText = ""
+            };
+            var widgets = JsonConfigService.Settings.HudWidgets;
+            int offset = 0;
+            for (int suffix = 2; widgets.Any(existing => existing.Title == widget.Title); suffix++)
+            {
+                widget.Title = $"{title} ({suffix})";
+                offset = (offset + 24) % 144;
+            }
+            widget.X = Math.Clamp(widget.X + offset, area.Left, Math.Max(area.Left, area.Right - width));
+            widget.Y = Math.Clamp(widget.Y + offset, area.Top, Math.Max(area.Top, area.Bottom - height));
+            widgets.Add(widget);
+            JsonConfigService.SaveSettings();
+            ProfileManagerService.SaveCurrentToActiveProfile();
+            SyncOpenWidgets();
+            return widget;
+        }
+
+        private static HudWidgetConfig NewMediaPlayerWidget(int? left = null, int? top = null)
+        {
+            var area = Screen.PrimaryScreen?.WorkingArea ?? Screen.GetWorkingArea(Point.Empty);
+            const int width = 330, height = 100;
+            return new HudWidgetConfig
+            {
+                Title = "Media Player", Category = "EXTRAS", GraphStyle = HudGraphStyle.MediaPlayer,
+                X = left ?? area.Right - width - 28, Y = top ?? area.Bottom - height - 28,
+                Width = width, Height = height, TitleColorHex = "#FFFFFF",
+                AreaOpacity = 0, ShowTitle = false, ShowBorder = false, IsTopMost = false
+            };
+        }
+
+        private static void MigrateMediaWidget()
+        {
+            var settings = JsonConfigService.Settings;
+            if (settings.MediaWidget is not { } previous) return;
+            settings.MediaWidget = null;
+            if (previous.ShowOnDesktop && !settings.HudWidgets.Any(widget => widget.GraphStyle == HudGraphStyle.MediaPlayer))
+                settings.HudWidgets.Add(NewMediaPlayerWidget(previous.Left, previous.Top));
+            JsonConfigService.SaveSettings();
+        }
+
+        public static void ApplyExtrasPresetDecorativePanel()
+        {
+            var area = Screen.PrimaryScreen?.WorkingArea ?? Screen.GetWorkingArea(Point.Empty);
+            var panel = new HudWidgetConfig
+            {
+                Title = "Painel decorativo",
+                Category = "EXTRAS",
+                X = area.Left + (area.Width - 300) / 2,
+                Y = area.Top + (area.Height - 160) / 2,
+                Width = 300,
+                Height = 160,
+                GraphStyle = HudGraphStyle.DecorativePanel,
+                ShowTitle = false,
+                ShowBorder = true,
+                BorderCornerRadius = 12,
+                EnableGlassEffect = true,
+                GlassEffectType = 2,
+                AreaOpacity = 175,
+                IsTopMost = false
+            };
+            AddOrActivateWidget(panel);
+            JsonConfigService.SaveSettings();
+            SyncOpenWidgets();
+        }
+
+        public static void ApplyExtrasPresetAnalogClock()
+        {
+            var area = Screen.PrimaryScreen?.WorkingArea ?? Screen.GetWorkingArea(Point.Empty);
+            var clock = new HudWidgetConfig
+            {
+                Title = "Relógio analógico",
+                Category = "EXTRAS",
+                X = area.Left + (area.Width - 190) / 2,
+                Y = area.Top + (area.Height - 190) / 2,
+                Width = 190,
+                Height = 190,
+                GraphStyle = HudGraphStyle.DateTimeAnalog,
+                DateTimeShowSeconds = true,
+                ShowTitle = false,
+                AreaOpacity = 0,
+                IsTopMost = false
+            };
+            AddOrActivateWidget(clock);
+            JsonConfigService.SaveSettings();
+            SyncOpenWidgets();
+        }
+
         public static void ApplyExtrasPresetTimeOnly()
         {
             var w = new HudWidgetConfig
@@ -1298,14 +1463,13 @@ namespace Master.Services
                 Title = "PR Performance Control",
                 Category = "EXTRAS",
                 GraphStyle = HudGraphStyle.AsciiLogoNeofetch,
-                Width = 260,
-                Height = 150,
+                Width = 380,
+                Height = 290,
                 ShowBorder = true,
-                EnableBreathingEffect = true,
                 AreaOpacity = 50,
                 Series = new List<HudSeriesConfig>
                 {
-                    new() { SensorId = "extras_ascii_logo", Label = "PR Logo", ColorHex = "#00E676" }
+                    new() { SensorId = "extras_ascii_logo", Label = "PR Logo", ColorHex = "#F4F4F4" }
                 }
             };
             AddOrActivateWidget(w);
@@ -1382,7 +1546,7 @@ namespace Master.Services
                     new() { SensorId = "gpu_name", Label = "Placa de Vídeo", ColorHex = "#FFFFFF" },
                     new() { SensorId = "gpu_usage", Label = "Uso 3D", ColorHex = "#FF3D00" },
                     new() { SensorId = "gpu_temperature", Label = "Temperatura", ColorHex = "#FF5252" },
-                    new() { SensorId = "gpu_fan", Label = "Cooler Fan", ColorHex = "#00E5FF" },
+                    new() { SensorId = "gpu_fan", Label = "Ventoinha GPU", ColorHex = "#00E5FF" },
                     new() { SensorId = "gpu_vram", Label = "VRAM", ColorHex = "#FFD54F" }
                 }
             };
@@ -1464,6 +1628,7 @@ namespace Master.Services
                 if (visible) form.Show();
                 else form.Hide();
             }
+            if (visible) ApplyWidgetLayers();
         }
 
         // ==========================================
@@ -1493,6 +1658,7 @@ namespace Master.Services
 
             form.Invalidate();
 
+            WidgetSelectionChanged?.Invoke();
             var toolbar = DesktopHudAlignmentToolbar.Instance;
             if (_selectedWidgetIds.Count >= 2)
             {
@@ -1518,6 +1684,7 @@ namespace Master.Services
                 f.Invalidate();
             }
             DesktopHudAlignmentToolbar.Instance.Hide();
+            WidgetSelectionChanged?.Invoke();
         }
 
         public static void AlignSelectedLeft()

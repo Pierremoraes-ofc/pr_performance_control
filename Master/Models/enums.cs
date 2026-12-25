@@ -55,7 +55,10 @@ public enum SistemaMenu
     DesktopDisks,
     DesktopUsb,
     DesktopMotherboard,
-    DesktopExtras
+    DesktopExtras,
+    DesktopShortcuts,
+    DesktopLayers,
+    GameMonitor
 }
 
 //  Lista de ações

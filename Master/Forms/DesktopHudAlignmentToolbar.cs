@@ -23,7 +23,7 @@ namespace Master.Forms
             this.ShowInTaskbar = false;
             this.TopMost = true;
             this.StartPosition = FormStartPosition.Manual;
-            this.Size = new Size(320, 108);
+            this.Size = new Size(320, 135);
             this.BackColor = Color.FromArgb(24, 24, 28);
             this.DoubleBuffered = true;
 
@@ -67,7 +67,7 @@ namespace Master.Forms
                 Cursor = Cursors.Hand
             };
             btnClose.MouseEnter += (s, e) => btnClose.ForeColor = Color.Red;
-            btnClose.MouseLeave += (s, e) => btnClose.ForeColor = Color.FromArgb(180, 180, 180);
+            btnClose.MouseLeave += (s, e) => btnClose.ForeColor = Master.Controls.PanelTheme.Text;
             btnClose.Click += (s, e) => DesktopHudManager.ClearSelection();
             pnlHeader.Controls.Add(btnClose);
 
@@ -121,6 +121,21 @@ namespace Master.Forms
             AddWideToolButton("📑 4px", "Organizar Coluna Perfeita: Mesma largura e espaçamento vertical de 4px", curX, btnY2, btnW2, btnSize, () => DesktopHudManager.SnapColumnStack(4), Color.FromArgb(0, 110, 60));
             curX += btnW2 + gap;
             AddWideToolButton("📑 0px", "Organizar Coluna Grudada: Mesma largura e espaçamento vertical de 0px", curX, btnY2, btnW2, btnSize, () => DesktopHudManager.SnapColumnStack(0), Color.FromArgb(0, 80, 110));
+
+            AddWideToolButton("↑ Camada", "Mover seleção uma camada para frente", 8, 99, 80, 27,
+                () => DesktopHudManager.MoveWidgetLayers(DesktopHudManager.GetSelectedForms().Select(form => form.Config.Id), -1));
+            AddWideToolButton("↓ Camada", "Mover seleção uma camada para trás", 96, 99, 80, 27,
+                () => DesktopHudManager.MoveWidgetLayers(DesktopHudManager.GetSelectedForms().Select(form => form.Config.Id), 1));
+        }
+
+        protected override CreateParams CreateParams
+        {
+            get
+            {
+                var parameters = base.CreateParams;
+                parameters.ExStyle = (parameters.ExStyle & ~0x00040000) | 0x00000080;
+                return parameters;
+            }
         }
 
         private void AddToolButton(string icon, string tip, int x, int y, int size, Action onClick, Color? customBg = null)
@@ -165,6 +180,7 @@ namespace Master.Forms
 
         public void UpdateCount(int count, Point? anchorPoint = null)
         {
+            Master.Controls.PanelTheme.Apply(this);
             _lblTitle.Text = $"⛶ Alinhamento de Widgets ({count})";
             if (anchorPoint.HasValue && !this.Visible)
             {

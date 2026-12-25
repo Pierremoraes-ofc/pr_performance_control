@@ -1,0 +1,18 @@
+System.ObjectDisposedException: Cannot access a disposed object.
+Object name: 'System.Windows.Forms.ToolStripDropDown'.
+   at System.Windows.Forms.Control.CreateHandle()
+   at System.Windows.Forms.ToolStripDropDown.CreateHandle()
+   at System.Windows.Forms.Control.Windows.Win32.Foundation.IHandle<Windows.Win32.Foundation.HWND>.get_Handle()
+   at Windows.Win32.PInvokeCore.SetWindowLong[THwnd,TNewValue](THwnd hWnd, WINDOW_LONG_PTR_INDEX nIndex, TNewValue newValue)
+   at System.Windows.Forms.ToolStripDropDown.SetVisibleCore(Boolean visible)
+   at System.Windows.Forms.ToolStripDropDown.SetVisibleCore(Boolean visible)
+   at System.Windows.Forms.ToolStripManager.ModalMenuFilter.CloseActiveDropDown(ToolStripDropDown activeToolStripDropDown, ToolStripDropDownCloseReason reason)
+   at System.Windows.Forms.ToolStripManager.ModalMenuFilter.ProcessMouseButtonPressed(HWND hwndMouseMessageIsFrom, Point location)
+   at System.Windows.Forms.ToolStripManager.ModalMenuFilter.PreFilterMessage(Message& m)
+   at System.Windows.Forms.Application.ThreadContext.ProcessFilters(MSG& msg, Boolean& modified)
+   at System.Windows.Forms.Application.ThreadContext.PreTranslateMessage(MSG& msg)
+   at System.Windows.Forms.Application.LightThreadContext.FPushMessageLoop(msoloop uReason)
+   at System.Windows.Forms.Application.LightThreadContext.RunMessageLoop(msoloop reason, Boolean fullModal)
+   at System.Windows.Forms.Application.ThreadContext.RunMessageLoopInner(msoloop reason, ApplicationContext context)
+   at System.Windows.Forms.Application.Run(Form mainForm)
+   at Master.Program.Main() in C:\Users\bruno\Documents\[C# - Projects]\PR Performance\Master\Program.cs:line 33

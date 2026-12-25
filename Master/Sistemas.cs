@@ -1,5 +1,6 @@
-﻿using Master.Actions;
+using Master.Actions;
 using Master.Controls;
+using Master.Models;
 using Master.MouseSystem;
 using Master.Services;
 using System;
@@ -31,8 +32,6 @@ namespace Master
         private Point _dragCursor;
         private Point _dragForm;
 
-        Color BorderColor;
-        Color BackgroundColor;
 
         private KeyCombinationNew currentCombination = new();
         private bool capturing = false;
@@ -45,9 +44,12 @@ namespace Master
 
         private SystemInfoControl? _systemInfoControl;
         private Panel? panel_SystemInfo;
+        private GameMonitorControl? _gameMonitor;
 
         private DesktopCategoryControl? _desktopCategoryControl;
         private Panel? panel_DesktopCategory;
+        private ShortcutBarsControl? _shortcutBars;
+        private WidgetLayersControl? _widgetLayers;
 
         private ProfileControl? _profileControl;
 
@@ -61,6 +63,10 @@ namespace Master
         public Sistemas()
         {
             InitializeComponent();
+            BuildPanelThemeSettings();
+            BuildHomeLinks();
+            BuildDesktopVisibilitySetting();
+            LoadStartupSetting();
         }
         private void Sistemas_Paint(object sender, PaintEventArgs e)
         {
@@ -127,16 +133,29 @@ namespace Master
             {
                 Dock = DockStyle.Fill
             };
-            _profileControl.OnProfileApplied += (profile) =>
-            {
-                _screenRecorderControl?.ApplySettings();
-                _colorPickerControl?.RebuildHistoryUi();
-                LoadStyle();
-                MasterForm.FormMaster?.SyncDesin();
-            };
+            ProfileManagerService.OnProfileApplied += ApplyProfileSettings;
+            Disposed += (_, _) => ProfileManagerService.OnProfileApplied -= ApplyProfileSettings;
             panel_Profile.Controls.Add(_profileControl);
 
             LoadStyle();                                        //  Visual e Configurações do Form
+            _shortcutBars = new ShortcutBarsControl
+            {
+                Bounds = new Rectangle(0, 36, ClientSize.Width, ClientSize.Height - 36),
+                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Bottom,
+                Visible = false
+            };
+            Controls.Add(_shortcutBars);
+            _shortcutBars.Reload();
+            _widgetLayers = new WidgetLayersControl
+            {
+                Bounds = new Rectangle(0, 36, ClientSize.Width, ClientSize.Height - 36),
+                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Bottom,
+                Visible = false
+            };
+            Controls.Add(_widgetLayers);
+            _widgetLayers.ApplyTheme();
+            if (!string.IsNullOrWhiteSpace(JsonConfigService.Settings.GameHud?.WatchExecutable)) GetGameMonitor();
+
             LoadLanguages();
 
             AppPaths.EnsureDirectories();
@@ -187,7 +206,7 @@ namespace Master
                 parent is NumericUpDown || parent is System.Windows.Forms.TrackBar || parent is CheckBox ||
                 parent is RadioButton || parent is System.Windows.Forms.ProgressBar || parent is ListBox ||
                 parent is System.Windows.Forms.ListView || parent is System.Windows.Forms.TreeView || parent is DataGridView ||
-                parent is DesktopCategoryControl ||
+                parent is DesktopCategoryControl or ShortcutBarsControl or WidgetLayersControl ||
                 string.Equals(parent.Tag?.ToString(), "NoDrag", StringComparison.OrdinalIgnoreCase) ||
                 parent.Name == "_pnlScrollThumb" || parent.Name == "_pnlScrollTrack")
             {
@@ -245,136 +264,18 @@ namespace Master
 
         public void Cfg_Style()
         {
-            if (Master.biblioteca.DayNight == 0)
-            {
-                //  Tema Claro/Day
-                label3.ForeColor = Color.Black;
-                label_Title.ForeColor = Color.Black;
-
-                icon_exit.IconColor = Color.Black;
-                icon_exit.BackColor = Color.FromArgb(224, 224, 224);
-
-                icon_eye_hide.IconColor = Color.Black;
-                icon_eye_hide.BackColor = Color.FromArgb(224, 224, 224);
-
-                icon_menu_h.IconColor = Color.Black;
-                icon_menu_h.BackColor = Color.FromArgb(224, 224, 224);
-
-                icon_menu_v.IconColor = Color.Black;
-                icon_menu_v.BackColor = Color.FromArgb(224, 224, 224);
-
-                icon_minimize.IconColor = Color.Black;
-                icon_minimize.BackColor = Color.FromArgb(224, 224, 224);
-
-                icon_night.IconColor = Color.Black;
-                icon_night.BackColor = Color.FromArgb(224, 224, 224);
-
-                icon_day.IconColor = Color.Black;
-                icon_day.BackColor = Color.FromArgb(224, 224, 224);
-
-                panel_mini_menu.BackColor = Color.FromArgb(224, 224, 224);
-
-                //  Menu Dashboard
-                panel_Dashboard.BackColor = Color.FromArgb(224, 224, 224);
-
-                //  Menu Setting
-                panel_Settings.BackColor = Color.FromArgb(224, 224, 224);
-
-                //  Menu Profile
-                panel_Profile.BackColor = Color.FromArgb(224, 224, 224);
-
-                //  Controles do Painel Configurações no Tema Claro
-                label_start_system.ForeColor = Color.Black;
-                label_language.ForeColor = Color.Black;
-                label_config_visual.ForeColor = Color.Black;
-                label_system_opacity.ForeColor = Color.Black;
-                label_percet_opacity.ForeColor = Color.Black;
-                label_bg_opacity.ForeColor = Color.Black;
-                label_percent_bg_opacity.ForeColor = Color.Black;
-                label_border_size.ForeColor = Color.Black;
-                label_percent_border_size.ForeColor = Color.Black;
-                label_border_radius.ForeColor = Color.Black;
-                label_percent_border_radius.ForeColor = Color.Black;
-                label_color_style.ForeColor = Color.Black;
-                label_border_style.ForeColor = Color.Black;
-                button_background_color.ForeColor = Color.Black;
-                button_background_color.FlatAppearance.BorderColor = Color.DarkGray;
-                button_border_color.ForeColor = Color.Black;
-                button_border_color.FlatAppearance.BorderColor = Color.DarkGray;
-                checkBox_start_system.ForeColor = Color.Black;
-                chkTopLeft.ForeColor = Color.Black;
-                chkTopRight.ForeColor = Color.Black;
-                chkBottomLeft.ForeColor = Color.Black;
-                chkBottomRight.ForeColor = Color.Black;
-                cmbLanguage.BackColor = Color.White;
-                cmbLanguage.ForeColor = Color.Black;
-            }
-            if (Master.biblioteca.DayNight == 1)
-            {
-                //  Tema Escuro/Night
-
-                //  MiniMenu
-                label3.ForeColor = Color.White;
-                label_Title.ForeColor = Color.White;
-
-                icon_exit.IconColor = Color.White;
-                icon_exit.BackColor = Color.FromArgb(40, 40, 40);
-
-                icon_eye_hide.IconColor = Color.White;
-                icon_eye_hide.BackColor = Color.FromArgb(40, 40, 40);
-
-                icon_menu_h.IconColor = Color.White;
-                icon_menu_h.BackColor = Color.FromArgb(40, 40, 40);
-
-                icon_menu_v.IconColor = Color.White;
-                icon_menu_v.BackColor = Color.FromArgb(40, 40, 40);
-
-                icon_minimize.IconColor = Color.White;
-                icon_minimize.BackColor = Color.FromArgb(40, 40, 40);
-
-                icon_night.IconColor = Color.White;
-                icon_night.BackColor = Color.FromArgb(40, 40, 40);
-
-                icon_day.IconColor = Color.White;
-                icon_day.BackColor = Color.FromArgb(40, 40, 40);
-
-                panel_mini_menu.BackColor = Color.FromArgb(40, 40, 40);
-
-                //  Menu Dashboard
-                panel_Dashboard.BackColor = Color.FromArgb(40, 40, 40);
-
-                //  Menu Setting
-                panel_Settings.BackColor = Color.FromArgb(40, 40, 40);
-
-                //  Menu Profile
-                panel_Profile.BackColor = Color.FromArgb(40, 40, 40);
-
-                //  Controles do Painel Configurações no Tema Escuro
-                label_start_system.ForeColor = Color.White;
-                label_language.ForeColor = Color.White;
-                label_config_visual.ForeColor = Color.White;
-                label_system_opacity.ForeColor = Color.White;
-                label_percet_opacity.ForeColor = Color.White;
-                label_bg_opacity.ForeColor = Color.White;
-                label_percent_bg_opacity.ForeColor = Color.White;
-                label_border_size.ForeColor = Color.White;
-                label_percent_border_size.ForeColor = Color.White;
-                label_border_radius.ForeColor = Color.White;
-                label_percent_border_radius.ForeColor = Color.White;
-                label_color_style.ForeColor = Color.White;
-                label_border_style.ForeColor = Color.White;
-                button_background_color.ForeColor = Color.White;
-                button_background_color.FlatAppearance.BorderColor = Color.FromArgb(80, 80, 80);
-                button_border_color.ForeColor = Color.White;
-                button_border_color.FlatAppearance.BorderColor = Color.FromArgb(80, 80, 80);
-                checkBox_start_system.ForeColor = Color.White;
-                chkTopLeft.ForeColor = Color.White;
-                chkTopRight.ForeColor = Color.White;
-                chkBottomLeft.ForeColor = Color.White;
-                chkBottomRight.ForeColor = Color.White;
-                cmbLanguage.BackColor = Color.FromArgb(40, 40, 40);
-                cmbLanguage.ForeColor = Color.White;
-            }
+            BackColor = PanelTheme.Form;
+            ForeColor = PanelTheme.Text;
+            PanelTheme.Apply(panel_mini_menu);
+            label_Title.ForeColor = PanelTheme.Text;
+            label3.ForeColor = PanelTheme.Text;
+            PanelTheme.Apply(panel_Settings);
+            PanelTheme.Apply(panel_Dashboard);
+            ApplyHomeLinkColors();
+            panel_Profile.BackColor = PanelTheme.Form;
+            icon_day.Visible = PanelTheme.IsDark;
+            icon_night.Visible = !PanelTheme.IsDark;
+            foreach (var refresh in _themeSwatches) refresh();
 
             label_system_opacity.BringToFront();
             label_percet_opacity.BringToFront();
@@ -389,7 +290,10 @@ namespace Master
             _screenRecorderControl?.ApplyTheme(Master.biblioteca.DayNight == 1);
             _profileControl?.ApplyTheme(Master.biblioteca.DayNight == 1);
             _systemInfoControl?.ApplyTheme(Master.biblioteca.DayNight == 1);
+            _gameMonitor?.ApplyTheme();
             _desktopCategoryControl?.ApplyTheme();
+            _shortcutBars?.ApplyTheme();
+            _widgetLayers?.ApplyTheme();
         }
         public void LoadStyle()
         {
@@ -434,8 +338,6 @@ namespace Master
 
             //  Setting 
             //Pictures do Border e Background color
-            pic_border_form.BackColor = Master.biblioteca.borderColor;
-            pic_background_form.BackColor = Master.biblioteca.BackgroundColor;
             //  border size
             trackBar_border_size.Value = Master.biblioteca.MasterBorderSize;
             label_percent_border_size.Text = $"{trackBar_border_size.Value}%";
@@ -500,9 +402,31 @@ namespace Master
                 panel_ScreenRecorder.Visible = false;
             if (panel_SystemInfo != null)
                 panel_SystemInfo.Visible = false;
+            if (_gameMonitor != null) _gameMonitor.Visible = false;
             if (panel_DesktopCategory != null)
                 panel_DesktopCategory.Visible = false;
+            if (_shortcutBars != null) _shortcutBars.Visible = false;
+            if (_widgetLayers != null) _widgetLayers.Visible = false;
         }
+
+        private void ApplyProfileSettings(UserProfile profile)
+        {
+            _shortcutBars?.Reload();
+            _screenRecorderControl?.ApplySettings();
+            if (_gameMonitor != null) _gameMonitor.ApplySettings();
+            else if (!string.IsNullOrWhiteSpace(JsonConfigService.Settings.GameHud?.WatchExecutable)) GetGameMonitor();
+            _colorPickerControl?.RebuildHistoryUi();
+            DesktopHudManager.SyncOpenWidgets();
+            if (_desktopCategoryControl?.Visible == true)
+                _desktopCategoryControl.RefreshWidgetsList();
+            LoadStyle();
+            MasterForm.FormMaster?.ReloadGlobalHotkeys();
+            MasterForm.FormMaster?.SyncDesin();
+        }
+
+        internal void SelectShortcutBar(string id) => _shortcutBars?.SelectBar(id);
+        internal void SelectDesktopCard(string id) => _shortcutBars?.SelectCard(id);
+
         public void MenuSelect(SistemaMenu menu, string title)
         {
             hideSubmenu();
@@ -551,6 +475,31 @@ namespace Master
                     }
                     _systemInfoControl?.BringToFront();
                     _systemInfoControl?.OnNavigatedTo();
+                    break;
+
+                case SistemaMenu.GameMonitor:
+                    var monitor = GetGameMonitor();
+                    monitor.Visible = true;
+                    monitor.BringToFront();
+                    monitor.OnNavigatedTo();
+                    break;
+
+                case SistemaMenu.DesktopLayers:
+                    if (_widgetLayers != null)
+                    {
+                        _widgetLayers.Reload();
+                        _widgetLayers.Visible = true;
+                        _widgetLayers.BringToFront();
+                    }
+                    break;
+
+                case SistemaMenu.DesktopShortcuts:
+                    if (_shortcutBars != null)
+                    {
+                        _shortcutBars.Reload();
+                        _shortcutBars.Visible = true;
+                        _shortcutBars.BringToFront();
+                    }
                     break;
 
                 case SistemaMenu.Desktop:
@@ -634,8 +583,7 @@ namespace Master
             //  MENU SETTING
             label_language.Text = LanguageManager.Get("rato.setting.label_language");
             checkBox_start_system.Text = LanguageManager.Get("rato.setting.checkBox_start_system");
-            button_background_color.Text = LanguageManager.Get("rato.setting.button_background_color");
-            button_border_color.Text = LanguageManager.Get("rato.setting.button_border_color");
+            _keepWidgetsOnDesktop.Text = LanguageManager.Get("rato.setting.keep_widgets_on_desktop");
             label_system_opacity.Text = LanguageManager.Get("rato.setting.label_system_opacity");
             label_bg_opacity.Text = LanguageManager.Get("rato.setting.label_bg_opacity");
             label_border_size.Text = LanguageManager.Get("rato.setting.label_border_size");
@@ -710,46 +658,20 @@ namespace Master
 
         private void checkBox_start_system_CheckedChanged(object sender, EventArgs e)
         {
-            if (checkBox_start_system.Checked)
-                StartupManager.Enable();
-            else
-                StartupManager.Disable();
-        }
-        private void button_border_color_Click(object sender, EventArgs e)
-        {
-            colorDialog1.AllowFullOpen = true;
-            colorDialog1.FullOpen = true;
-            colorDialog1.AnyColor = true;
-
-            // cor inicial = cor atual do form
-            colorDialog1.Color = BorderColor;
-
-            if (colorDialog1.ShowDialog() == DialogResult.OK)
+            if (_loadingStartupSetting) return;
+            try
             {
-                BorderColor = colorDialog1.Color;
-                pic_border_form.BackColor = BorderColor;
-                Master.biblioteca.borderColor = BorderColor;
-                MasterForm.FormMaster?.SyncDesin();
+                if (checkBox_start_system.Checked) StartupManager.Enable();
+                else StartupManager.Disable();
+                JsonConfigService.Settings.StartWithWindows = checkBox_start_system.Checked;
+                JsonConfigService.SaveSettings();
+            }
+            catch (Exception ex) when (StartupManager.IsRegistrationError(ex))
+            {
+                SetStartupCheckbox(JsonConfigService.Settings.StartWithWindows);
+                MessageBox.Show(this, ex.Message, checkBox_start_system.Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
-        private void button_background_color_Click(object sender, EventArgs e)
-        {
-            colorDialog1.AllowFullOpen = true;
-            colorDialog1.FullOpen = true;
-            colorDialog1.AnyColor = true;
-
-            // cor inicial = cor atual do form
-            colorDialog1.Color = BackgroundColor;
-
-            if (colorDialog1.ShowDialog() == DialogResult.OK)
-            {
-                BackgroundColor = colorDialog1.Color;
-                pic_background_form.BackColor = BackgroundColor;
-                Master.biblioteca.BackgroundColor = BackgroundColor;
-                MasterForm.FormMaster?.SyncDesin();
-            }
-        }
-
         private void chkTopLeft_CheckedChanged(object sender, EventArgs e)
         {
             Master.biblioteca.MasterTopLeft = chkTopLeft.Checked;
@@ -1089,6 +1011,23 @@ namespace Master
         public void ToggleColorPicker() => _colorPickerControl?.TogglePicker();
 
         public bool IsRecording => _screenRecorderControl?.IsRecording ?? false;
+        internal void ShutdownGameMonitor() => _gameMonitor?.Shutdown();
+        internal GameTarget? MonitoredGame => _gameMonitor?.MonitoredGame;
+        internal string? StartGameMonitoring(GameTarget target) => GetGameMonitor().StartMonitoring(target);
+        internal void StopGameMonitoring() => _gameMonitor?.StopMonitoring();
+
+        private GameMonitorControl GetGameMonitor()
+        {
+            if (_gameMonitor != null) return _gameMonitor;
+            _gameMonitor = new GameMonitorControl
+            {
+                Bounds = new Rectangle(0, 36, ClientSize.Width, ClientSize.Height - 36),
+                Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right,
+                Tag = "NoDrag", Visible = false
+            };
+            Controls.Add(_gameMonitor);
+            return _gameMonitor;
+        }
         public bool IsRecordingPaused => _screenRecorderControl?.IsPaused ?? false;
         public void StartRecording() => _screenRecorderControl?.StartRecording();
         public void StopRecording() => _screenRecorderControl?.StopRecording();

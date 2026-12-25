@@ -86,31 +86,23 @@ namespace BrainerStorm.codes
 
             e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
 
-            using var brush = new LinearGradientBrush(
-                ClientRectangle,
-                ColorTop,
-                ColorBottom,
-                Angle
-            );
+            if (ClientSize.Width < 1 || ClientSize.Height < 1) return;
+            using var brush = CreateGradient(ClientRectangle, [ColorTop, ColorMiddle, ColorBottom], Angle);
+            e.Graphics.FillRectangle(brush, ClientRectangle);
+        }
+
+        internal static LinearGradientBrush CreateGradient(RectangleF bounds, Color[] colors, float angle)
+        {
+            var brush = new LinearGradientBrush(bounds, colors[0], colors[^1], angle);
 
             // 🎨 GRADIENTE COM 3 CORES
             brush.InterpolationColors = new ColorBlend
             {
-                Colors = new[]
-                {
-                    ColorTop,
-                    ColorMiddle,
-                    ColorBottom
-                },
-                Positions = new[]
-                {
-                    0f,    // início
-                    0.5f,  // meio
-                    1f     // fim
-                }
+                Colors = colors,
+                Positions = Enumerable.Range(0, colors.Length).Select(index => (float)index / (colors.Length - 1)).ToArray()
             };
 
-            e.Graphics.FillRectangle(brush, ClientRectangle);
+            return brush;
         }
     }
 }

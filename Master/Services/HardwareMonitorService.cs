@@ -6,6 +6,7 @@ using System.IO;
 using System.Net.NetworkInformation;
 using System.Runtime.InteropServices;
 using System.Threading;
+using Master.Services.Hardware;
 
 namespace Master.Services
 {
@@ -77,7 +78,14 @@ namespace Master.Services
         private DateTime _lastGpuCounterCheck = DateTime.MinValue;
 
         public event Action<Dictionary<string, float>>? OnMetricsUpdated;
-        public IReadOnlyList<SensorDefinition> RegisteredSensors => _registeredSensors;
+        public IReadOnlyList<SensorDefinition> RegisteredSensors
+    {
+        get
+        {
+            var boardFans = LiveHardwareSensors.GetBoardFanSensors();
+            return boardFans.Length == 0 ? _registeredSensors : [.. _registeredSensors, .. boardFans];
+        }
+    }
 
         public int ProcessorCount { get; private set; } = Environment.ProcessorCount;
 
@@ -371,11 +379,22 @@ namespace Master.Services
                 MaxScale = 100f
             });
 
-            // Inicializa listas de histórico
+            _registeredSensors.AddRange([
+                new SensorDefinition { Id = "cpu_fan", Name = "Ventoinha CPU", Category = "CPU", Unit = "RPM", MaxScale = 5000f },
+                new SensorDefinition { Id = "gpu_fan", Name = "Ventoinha GPU", Category = "GPU", Unit = "RPM", MaxScale = 5000f },
+                new SensorDefinition { Id = "mobo_fan_cpu", Name = "Ventoinha CPU", Category = "Motherboard", Unit = "RPM", MaxScale = 5000f },
+                new SensorDefinition { Id = "mobo_fan_sys", Name = "Ventoinhas da placa-mãe", Category = "Motherboard", Unit = "RPM", MaxScale = 5000f }
+            ]);
+
             foreach (var s in _registeredSensors)
             {
+                if (LiveHardwareSensors.Handles(s.Id))
+                {
+                    _history[s.Id] = new List<float>();
+                    continue;
+                }
                 _latestValues[s.Id] = 0f;
-                _history[s.Id] = new List<float>(new float[60]); // 60 pontos iniciais em zero
+                _history[s.Id] = new List<float>(new float[60]);
             }
         }
 
@@ -486,9 +505,21 @@ namespace Master.Services
             // 5. Amostra GPU
             SampleGpu(currentSnapshot);
 
-            // 6. Amostra Temperaturas
-            UpdateSensorValue("cpu_temperature", (float)Math.Round(Master.Services.Hardware.SystemInfoService.GetCpuTemperature(), 1), currentSnapshot);
-            UpdateSensorValue("gpu_temperature", (float)Math.Round(Master.Services.Hardware.SystemInfoService.GetGpuTemperature(), 1), currentSnapshot);
+            // 6. Temperaturas e RPM dos sensores físicos
+            var boardFanIds = LiveHardwareSensors.GetBoardFanSensors().Select(sensor => sensor.Id);
+            var previousFanIds = _latestValues.Keys.Where(LiveHardwareSensors.IsBoardFan);
+            foreach (string id in LiveHardwareSensors.SeriesIds.Concat(boardFanIds.Union(previousFanIds)))
+            {
+                if (LiveHardwareSensors.GetValue(id) is float measured)
+                {
+                    _history.GetOrAdd(id, static _ => []);
+                    UpdateSensorValue(id, measured, currentSnapshot);
+                }
+                else if (_latestValues.TryRemove(id, out _) && _history.TryGetValue(id, out var samples))
+                {
+                    lock (samples) samples.Clear();
+                }
+            }
             UpdateSensorValue("ram_temperature", (float)Math.Round(Master.Services.Hardware.SystemInfoService.GetRamTemperature(), 1), currentSnapshot);
             UpdateSensorValue("mobo_temperature", (float)Math.Round(Master.Services.Hardware.SystemInfoService.GetMoboTemperature(), 1), currentSnapshot);
             UpdateSensorValue("disk_temperature", (float)Math.Round(Master.Services.Hardware.SystemInfoService.GetDiskTemperature(), 1), currentSnapshot);
@@ -641,6 +672,8 @@ namespace Master.Services
                 }
             }
         }
+
+        internal bool TryGetCurrentValue(string sensorId, out float value) => _latestValues.TryGetValue(sensorId, out value);
 
         public float GetCurrentValue(string sensorId)
         {

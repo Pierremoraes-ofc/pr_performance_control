@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Drawing.Imaging;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
@@ -11,7 +12,7 @@ using Master.Services.Hardware;
 
 namespace Master.Forms
 {
-    public class DesktopHudWidgetForm : Form
+    public partial class DesktopHudWidgetForm : Form
     {
         [DllImport("user32.dll", SetLastError = true)]
         private static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int X, int Y, int cx, int cy, uint uFlags);
@@ -22,20 +23,127 @@ namespace Master.Forms
         [DllImport("user32.dll", EntryPoint = "SetWindowLong")]
         private static extern int SetWindowLong(IntPtr hWnd, int nIndex, int dwNewLong);
 
+        [DllImport("user32.dll", SetLastError = true)]
+        private static extern bool SetLayeredWindowAttributes(IntPtr hwnd, uint crKey, byte bAlpha, uint dwFlags);
+
+        private const uint LWA_COLORKEY = 0x00000001;
+        private const uint LWA_ALPHA = 0x00000002;
+
+        [StructLayout(LayoutKind.Sequential, Pack = 1)]
+        private struct BLENDFUNCTION
+        {
+            public byte BlendOp;
+            public byte BlendFlags;
+            public byte SourceConstantAlpha;
+            public byte AlphaFormat;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct POINT
+        {
+            public int x;
+            public int y;
+            public POINT(int x, int y) { this.x = x; this.y = y; }
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct SIZE
+        {
+            public int cx;
+            public int cy;
+            public SIZE(int cx, int cy) { this.cx = cx; this.cy = cy; }
+        }
+
+        [DllImport("user32.dll", ExactSpelling = true, SetLastError = true)]
+        private static extern IntPtr GetDC(IntPtr hWnd);
+
+        [DllImport("user32.dll", ExactSpelling = true)]
+        private static extern int ReleaseDC(IntPtr hWnd, IntPtr hDC);
+
+        [DllImport("gdi32.dll", ExactSpelling = true, SetLastError = true)]
+        private static extern IntPtr CreateCompatibleDC(IntPtr hDC);
+
+        [DllImport("gdi32.dll", ExactSpelling = true, SetLastError = true)]
+        private static extern bool DeleteDC(IntPtr hdc);
+
+        [DllImport("gdi32.dll", ExactSpelling = true)]
+        private static extern IntPtr SelectObject(IntPtr hdc, IntPtr hgdiobj);
+
+        [DllImport("gdi32.dll", ExactSpelling = true)]
+        private static extern bool DeleteObject(IntPtr hgdiobj);
+
+        [DllImport("user32.dll", SetLastError = true)]
+        private static extern bool UpdateLayeredWindow(
+            IntPtr hwnd,
+            IntPtr hdcDst,
+            ref POINT pptDst,
+            ref SIZE psize,
+            IntPtr hdcSrc,
+            ref POINT pptSrc,
+            uint crKey,
+            ref BLENDFUNCTION pblend,
+            uint dwFlags
+        );
+
+        [DllImport("dwmapi.dll")]
+        private static extern int DwmEnableBlurBehindWindow(IntPtr hWnd, ref DWM_BLURBEHIND pBlurBehind);
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct DWM_BLURBEHIND
+        {
+            public const int DWM_BB_ENABLE = 0x00000001;
+            public const int DWM_BB_BLURREGION = 0x00000002;
+            public const int DWM_BB_TRANSITIONONMAXIMIZED = 0x00000004;
+
+            public int dwFlags;
+            public bool fEnable;
+            public IntPtr hRgnBlur;
+            public bool fTransitionOnMaximized;
+        }
+
+        [DllImport("user32.dll")]
+        private static extern int SetWindowCompositionAttribute(IntPtr hwnd, ref WindowCompositionAttributeData data);
+
+        [DllImport("dwmapi.dll")]
+        private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct WindowCompositionAttributeData
+        {
+            public int Attribute;
+            public IntPtr Data;
+            public int SizeOfData;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct AccentPolicy
+        {
+            public int AccentState;
+            public int AccentFlags;
+            public int GradientColor;
+            public int AnimationId;
+        }
+
         private const int GWL_EXSTYLE = -20;
         private const int WS_EX_TRANSPARENT = 0x00000020;
+        private const int WS_EX_TOOLWINDOW = 0x00000080;
+        private const int WS_EX_APPWINDOW = 0x00040000;
         private const int WS_EX_LAYERED = 0x00080000;
 
         private static readonly IntPtr HWND_TOPMOST = new IntPtr(-1);
-        private static readonly IntPtr HWND_NOTOPMOST = new IntPtr(-2);
         private static readonly IntPtr HWND_BOTTOM = new IntPtr(1);
         private const uint SWP_NOMOVE = 0x0002;
         private const uint SWP_NOSIZE = 0x0001;
         private const uint SWP_NOACTIVATE = 0x0010;
+        private const uint SWP_NOZORDER = 0x0004;
+        private const uint SWP_NOSENDCHANGING = 0x0400;
 
         private static readonly Color TransparentKeyColor = Color.FromArgb(255, 1, 2, 3);
 
-        private readonly HudWidgetConfig _config;
+        private HudWidgetConfig _config;
+        private IReadOnlyList<HudSeriesConfig> _series = Array.Empty<HudSeriesConfig>();
+        private readonly bool _isPreview;
+        private readonly bool _isInteractiveOverlay;
         private bool _isDragging = false;
         private Point _dragStartCursor;
         private Point _dragStartForm;
@@ -47,26 +155,35 @@ namespace Master.Forms
         private ToolStripMenuItem? _miTopMostItem;
         private ToolStripMenuItem? _miFrozenItem;
 
-        // Efeito Hover / Respiração e Brilho Suave (Pulsing Glow)
+        private readonly HudVisualEffects _effects = new();
         private System.Windows.Forms.Timer? _glowTimer;
-        private float _glowAlpha = 1.0f;
-        private bool _glowIncreasing = false;
-        private bool _isMouseOver = false;
-
-        // Efeito Mau Contato (Random Electric Glitch / Bad Contact Flicker)
-        private float _flickerFactor = 1.0f;
-        private int _flickerBurstTicksRemaining = 0;
-        private int _nextFlickerCountdownTicks = 0;
-        private readonly Random _flickerRng = new Random();
 
         // Multi-Seleção e Arrastar em Bloco
         private Dictionary<DesktopHudWidgetForm, Point>? _groupDragStartLocations;
 
+        // Janela de Fundo para Efeito Acrílico / Blur Real (DWM)
+        private DesktopHudGlassBackdrop? _glassBackdrop;
+
         public HudWidgetConfig Config => _config;
 
-        public DesktopHudWidgetForm(HudWidgetConfig config)
+        protected override CreateParams CreateParams
+        {
+            get
+            {
+                CreateParams cp = base.CreateParams;
+                cp.ExStyle = (cp.ExStyle & ~WS_EX_APPWINDOW) | WS_EX_LAYERED | WS_EX_TOOLWINDOW;
+                return cp;
+            }
+        }
+
+        public DesktopHudWidgetForm(HudWidgetConfig config) : this(config, false) { }
+
+        internal DesktopHudWidgetForm(HudWidgetConfig config, bool isPreview, bool isInteractiveOverlay = false)
         {
             _config = config;
+            _isPreview = isPreview;
+            _isInteractiveOverlay = isInteractiveOverlay;
+            if (isPreview) return;
 
             this.FormBorderStyle = FormBorderStyle.None;
             this.ShowInTaskbar = false;
@@ -74,8 +191,7 @@ namespace Master.Forms
             this.Location = new Point(_config.X, _config.Y);
             this.Size = new Size(_config.Width, _config.Height);
 
-            this.BackColor = TransparentKeyColor;
-            this.TransparencyKey = TransparentKeyColor;
+            this.BackColor = Color.Black;
             this.DoubleBuffered = true;
 
             SetStyle(ControlStyles.AllPaintingInWmPaint |
@@ -83,74 +199,158 @@ namespace Master.Forms
                      ControlStyles.OptimizedDoubleBuffer |
                      ControlStyles.ResizeRedraw, true);
 
-            BuildContextMenu();
-
-            this.MouseDown += OnWidgetMouseDown;
-            this.MouseMove += OnWidgetMouseMove;
-            this.MouseUp += OnWidgetMouseUp;
-
-            this.MouseEnter += (s, e) =>
+            if (!_isInteractiveOverlay)
             {
-                _isMouseOver = true;
-                if (_config.EnableHoverGlowEffect)
+                BuildContextMenu();
+
+                this.MouseDown += OnWidgetMouseDown;
+                this.MouseMove += OnWidgetMouseMove;
+                this.MouseUp += OnWidgetMouseUp;
+                SetStyle(ControlStyles.StandardClick | ControlStyles.StandardDoubleClick, true);
+
+
+                HardwareMonitorService.Instance.OnMetricsUpdated += OnHardwareMetricsUpdated;
+                Master.Services.Hardware.SystemInfoService.OnSnapshotReady += OnSystemSnapshotReady;
+
+                if (_config.BlinkOnPeak)
                 {
-                    InitGlowTimer();
-                    _glowTimer?.Start();
+                    _blinkTimer = new System.Windows.Forms.Timer { Interval = 300 };
+                    _blinkTimer.Tick += (s, e) =>
+                    {
+                        _blinkState = !_blinkState;
+                        this.Invalidate();
+                    };
+                    _blinkTimer.Start();
                 }
-            };
 
-            this.MouseLeave += (s, e) =>
-            {
-                _isMouseOver = false;
-            };
-
-            if (_config.EnableHoverGlowEffect || _config.EnableBreathingEffect)
-            {
-                InitGlowTimer();
             }
 
-            HardwareMonitorService.Instance.OnMetricsUpdated += OnHardwareMetricsUpdated;
-            Master.Services.Hardware.SystemInfoService.OnSnapshotReady += OnSystemSnapshotReady;
-
-            if (_config.BlinkOnPeak)
+            this.HandleCreated += (s, e) =>
             {
-                _blinkTimer = new System.Windows.Forms.Timer { Interval = 300 };
-                _blinkTimer.Tick += (s, e) =>
-                {
-                    _blinkState = !_blinkState;
-                    this.Invalidate();
-                };
-                _blinkTimer.Start();
+                if (IsDecorativePanel)
+                    Bounds = new Rectangle(_config.X, _config.Y, _config.Width, _config.Height);
+                UpdateRegion();
+                UpdateGlassState();
+            };
+        }
+
+        protected override bool ShowWithoutActivation => true;
+
+        protected override void SetBoundsCore(int x, int y, int width, int height, BoundsSpecified specified)
+        {
+            if (IsHandleCreated && _config?.GraphStyle == HudGraphStyle.DecorativePanel)
+            {
+                // WinForms caps Form.Bounds to the monitor's track size.
+                var trackSize = SystemInformation.MaxWindowTrackSize;
+                if ((width > trackSize.Width || height > trackSize.Height) &&
+                    SetWindowPos(Handle, IntPtr.Zero, x, y, width, height,
+                        SWP_NOACTIVATE | SWP_NOZORDER | SWP_NOSENDCHANGING))
+                    return;
             }
+
+            base.SetBoundsCore(x, y, width, height, specified);
         }
 
         protected override void OnShown(EventArgs e)
         {
             base.OnShown(e);
-            SetTopMost(_config.IsTopMost);
+            ApplyWindowLayer();
             SetFrozen(_config.IsFrozen);
+            UpdateGlassState();
+        }
+
+        protected override void OnSizeChanged(EventArgs e)
+        {
+            base.OnSizeChanged(e);
+            if (_config != null && Visible)
+                UpdateGlassState();
+        }
+
+        protected override void OnVisibleChanged(EventArgs e)
+        {
+            base.OnVisibleChanged(e);
+            if (_config == null || _isPreview) return;
+            SyncMediaPlayback();
+            SyncAudioWave();
+            SyncTerminalAnimation();
+            UpdateEffectTimer();
+            if (!Visible)
+            {
+                _glassBackdrop?.Hide();
+                return;
+            }
+
+            UpdateGlassState();
+            if (IsHandleCreated)
+            {
+                BeginInvoke(() =>
+                {
+                    if (IsDisposed || !Visible) return;
+                    ApplyWindowLayer();
+                    PlaceGlassBehindWidget();
+                    RenderToScreen();
+                });
+            }
         }
 
         public void SetTopMost(bool isTopMost)
         {
+            bool changed = TopMost != isTopMost || _config.IsTopMost != isTopMost;
             _config.IsTopMost = isTopMost;
-            this.TopMost = isTopMost;
+            if (_miTopMostItem != null) _miTopMostItem.Checked = isTopMost;
+            if (!changed) return;
+            ApplyWindowLayer();
+            SyncGlassBackdrop();
+        }
 
-            if (_miTopMostItem != null)
-                _miTopMostItem.Checked = isTopMost;
+        private void ApplyWindowLayer()
+        {
+            if (!_isInteractiveOverlay && DesktopHudManager.OpenForms.Contains(this))
+                DesktopHudManager.ApplyWidgetLayers();
+            else
+                PositionInWidgetLayer();
+        }
 
-            if (this.IsHandleCreated)
+        private bool _desktopLayer;
+
+        internal void SetDesktopLayer(bool active)
+        {
+            _desktopLayer = active;
+            PositionInWidgetLayer();
+        }
+
+        internal void PositionInWidgetLayer()
+        {
+            TopMost = _desktopLayer || _config.IsTopMost;
+            if (_glassBackdrop != null) _glassBackdrop.Topmost = TopMost;
+            if (!IsHandleCreated) return;
+            SetWindowPos(Handle, TopMost ? HWND_TOPMOST : HWND_BOTTOM, 0, 0, 0, 0,
+                SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+            PlaceGlassBehindWidget();
+        }
+
+        protected override void WndProc(ref Message message)
+        {
+            const int leftButtonDoubleClick = 0x0203;
+            const int mouseActivate = 0x0021;
+            const int noActivate = 3;
+            if (!_isPreview && message.Msg == leftButtonDoubleClick && IsEditableNote)
             {
-                if (isTopMost)
+                var point = new Point(unchecked((short)(long)message.LParam),
+                    unchecked((short)((long)message.LParam >> 16)));
+                if (IsTerminalChrome(point) || OnTerminalScrollTrack(point)) return;
+                BeginInvoke(() =>
                 {
-                    SetWindowPos(this.Handle, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
-                }
-                else
-                {
-                    SetWindowPos(this.Handle, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
-                    SetWindowPos(this.Handle, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
-                }
+                    if (!IsDisposed && Visible && IsEditableNote) OpenNoteEditor();
+                });
+                return;
             }
+            if (!_isPreview && !_isInteractiveOverlay && message.Msg == mouseActivate)
+            {
+                message.Result = noActivate;
+                return;
+            }
+            base.WndProc(ref message);
         }
 
         public void SetFrozen(bool isFrozen)
@@ -158,231 +358,254 @@ namespace Master.Forms
             _config.IsFrozen = isFrozen;
 
             if (_miFrozenItem != null)
+            {
                 _miFrozenItem.Checked = isFrozen;
+                _miFrozenItem.Text = IsEditableNote ? "Congelar posição e tamanho" : "Congelar (transparente a cliques)";
+            }
 
             if (!this.IsHandleCreated) return;
 
-            int style = GetWindowLong(this.Handle, GWL_EXSTYLE);
-            if (isFrozen)
+            int style = GetWindowLong(Handle, GWL_EXSTYLE);
+            int wantedStyle = isFrozen && !IsEditableNote ? style | WS_EX_TRANSPARENT : style & ~WS_EX_TRANSPARENT;
+            if (style != wantedStyle)
             {
-                SetWindowLong(this.Handle, GWL_EXSTYLE, style | WS_EX_TRANSPARENT | WS_EX_LAYERED);
-            }
-            else
-            {
-                SetWindowLong(this.Handle, GWL_EXSTYLE, style & ~WS_EX_TRANSPARENT);
+                SetWindowLong(Handle, GWL_EXSTYLE, wantedStyle);
+                Invalidate();
             }
         }
 
-        private void InitGlowTimer()
+        private void UpdateEffectTimer()
         {
-            if (_glowTimer != null)
+            bool animate = Visible && !UsesTransparentDesign &&
+                (_config.EnableHoverGlowEffect || _config.EnableBreathingEffect || _config.EnableBadContactEffect);
+            if (!animate)
             {
-                if (_config.EnableBreathingEffect || _config.EnableBadContactEffect || (_config.EnableHoverGlowEffect && _isMouseOver))
-                {
-                    if (!_glowTimer.Enabled) _glowTimer.Start();
-                }
+                _glowTimer?.Stop();
+                _effects.Pause();
                 return;
             }
 
-            if (_nextFlickerCountdownTicks <= 0)
+            if (_glowTimer == null)
             {
-                _nextFlickerCountdownTicks = _flickerRng.Next(500, 1800); // 12s a 45s
-            }
-
-            _glowTimer = new System.Windows.Forms.Timer { Interval = 25 };
-            _glowTimer.Tick += (s, e) =>
-            {
-                float speedMultiplier = _config.GlowSpeed switch
+                _glowTimer = new System.Windows.Forms.Timer { Interval = 40 };
+                _glowTimer.Tick += (s, e) =>
                 {
-                    1 => 0.5f,
-                    2 => 0.75f,
-                    3 => 1.0f,
-                    4 => 1.6f,
-                    5 => 2.5f,
-                    _ => 1.0f
+                    // Poll the cursor so hover also works with WS_EX_TRANSPARENT.
+                    bool hovered = Bounds.Contains(Cursor.Position);
+                    if (_effects.Update(_config, hovered)) Invalidate();
                 };
+            }
+            _glowTimer.Start();
+        }
 
-                bool needsRepaint = false;
+        internal void RenderPreview(Graphics graphics, int width, int height, bool hovered, bool simulateAnimation = true)
+        {
+            if (width <= 10 || height <= 10) return;
+            _effects.Update(_config, hovered, preview: simulateAnimation);
+            graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            graphics.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
+            RenderWidgetContent(graphics, width, height);
+        }
 
-                // 1. Mau Contato (Random Electric Glitch / Fluorescent Flicker)
-                if (_config.EnableBadContactEffect)
+        public static GraphicsPath CreateRoundedRectanglePath(RectangleF rect, float rTL, float rTR, float rBR, float rBL)
+        {
+            var path = new GraphicsPath();
+            if (rect.Width <= 0 || rect.Height <= 0) return path;
+
+            float maxR = Math.Min(rect.Width / 2f, rect.Height / 2f);
+            rTL = Math.Clamp(rTL, 0f, maxR);
+            rTR = Math.Clamp(rTR, 0f, maxR);
+            rBR = Math.Clamp(rBR, 0f, maxR);
+            rBL = Math.Clamp(rBL, 0f, maxR);
+
+            // Canto Topo-Esquerda
+            if (rTL > 0)
+                path.AddArc(rect.X, rect.Y, rTL * 2, rTL * 2, 180, 90);
+            else
+                path.AddLine(rect.X, rect.Y, rect.X, rect.Y);
+
+            // Canto Topo-Direita
+            if (rTR > 0)
+                path.AddArc(rect.Right - rTR * 2, rect.Y, rTR * 2, rTR * 2, 270, 90);
+            else
+                path.AddLine(rect.Right, rect.Y, rect.Right, rect.Y);
+
+            // Canto Base-Direita
+            if (rBR > 0)
+                path.AddArc(rect.Right - rBR * 2, rect.Bottom - rBR * 2, rBR * 2, rBR * 2, 0, 90);
+            else
+                path.AddLine(rect.Right, rect.Bottom, rect.Right, rect.Bottom);
+
+            // Canto Base-Esquerda
+            if (rBL > 0)
+                path.AddArc(rect.X, rect.Bottom - rBL * 2, rBL * 2, rBL * 2, 90, 90);
+            else
+                path.AddLine(rect.X, rect.Bottom, rect.X, rect.Bottom);
+
+            path.CloseFigure();
+            return path;
+        }
+
+        private void RenderWidgetBackground(Graphics g, int w, int h)
+        {
+            var bgRect = new RectangleF(0, 0, w, h);
+            using var path = HasShapedSurface ? CreateSurfacePath(bgRect) : null;
+            Color bgColor = _config.GetBackgroundColor();
+
+            if (_config.EnableGlassEffect && _config.GlassEffectType != 0)
+            {
+                int blurLevel = Math.Clamp(_config.GlassBlurLevel, 1, 100);
+                int type = _config.GlassEffectType;
+
+                if (type == 1) // Gradiente Sólido
                 {
-                    if (_flickerBurstTicksRemaining > 0)
-                    {
-                        _flickerBurstTicksRemaining--;
-                        int r = _flickerRng.Next(0, 10);
-                        if (r < 3) _flickerFactor = 0.05f;       // Apagão instantâneo
-                        else if (r < 6) _flickerFactor = 0.30f;  // Meia-luz oscilante
-                        else if (r < 8) _flickerFactor = 1.25f;  // Faísca / sobrebrilho elétrico
-                        else _flickerFactor = 0.85f;
-
-                        if (_flickerBurstTicksRemaining == 0)
-                        {
-                            _flickerFactor = 1.0f;
-                            _nextFlickerCountdownTicks = _flickerRng.Next(600, 2400); // 15s a 60s até a próxima rajada
-                        }
-                        needsRepaint = true;
-                    }
-                    else
-                    {
-                        _nextFlickerCountdownTicks--;
-                        if (_nextFlickerCountdownTicks <= 0)
-                        {
-                            _flickerBurstTicksRemaining = _flickerRng.Next(14, 26); // Rajada de 3-5 piscadas oscilantes (~350ms a 650ms)
-                            _flickerFactor = 0.10f;
-                            needsRepaint = true;
-                        }
-                    }
+                    int a = Math.Clamp(190 + (int)(blurLevel * 0.65f), 190, 255);
+                    Color col1 = Color.FromArgb(a, bgColor);
+                    Color col2 = _config.GetElementColor(HudColorRole.BackgroundGradient,
+                        Color.FromArgb(a, Math.Max(0, bgColor.R - 25), Math.Max(0, bgColor.G - 25), Math.Max(0, bgColor.B - 25)));
+                    using var gradBrush = CreateSurfaceGradient(bgRect, col1, col2, a, a);
+                    if (path != null) g.FillPath(gradBrush, path); else g.FillRectangle(gradBrush, 0, 0, w, h);
+                }
+                else if (type == 2) // Gradiente Translúcido
+                {
+                    int a1 = Math.Clamp((int)(_config.AreaOpacity * 0.6f) + (int)(blurLevel * 1.6f), 15, 235);
+                    int a2 = Math.Clamp(a1 / 2, 8, 160);
+                    using var gradBrush = CreateSurfaceGradient(bgRect, Color.FromArgb(a1, bgColor), _config.GetElementColor(HudColorRole.BackgroundGradient, Color.FromArgb(a2, bgColor)), a1, a2);
+                    if (path != null) g.FillPath(gradBrush, path); else g.FillRectangle(gradBrush, 0, 0, w, h);
                 }
                 else
                 {
-                    _flickerFactor = 1.0f;
+                    // Modos de Vidro Translúcido Real (3: Aero Glass, 4: Acrílico Fluent, 5: Mica, 6: Vidro Fosco Puro):
+                    // Para o efeito de vidro/glassmorphism (embaçado), aplicamos uma difusão translúcida clara/branca (sheen óptico do vidro),
+                    // cujo nível de embaçado varia suavemente de 1% (cristalino/límpido) a 100% (vidro jateado / fosco denso),
+                    // JAMAIS criando fundo preto sólido!
+                    int frostAlpha = Math.Clamp((int)(blurLevel * 0.65f), 2, 70);
+
+                    // Se o usuário também configurou cor de fundo e opacidade de área > 0, aplicamos o tint selecionado
+                    if (_config.AreaOpacity > 0)
+                    {
+                        int tintAlpha = Math.Clamp((int)(_config.AreaOpacity * 0.45f), 0, 180);
+                        if (tintAlpha > 0)
+                        {
+                            Color tint = Color.FromArgb(tintAlpha, bgColor);
+                            using Brush tintBrush = IsDecorativePanel ? CreateSurfaceGradient(bgRect, tint, tint, tintAlpha, tintAlpha) : new SolidBrush(tint);
+                            if (path != null) g.FillPath(tintBrush, path); else g.FillRectangle(tintBrush, 0, 0, w, h);
+                        }
+                    }
+
+                    if (type == 3) // Aero Glass: reflexo suave com leve toque azul-gelo
+                    {
+                        Color topSheen = _config.GetElementColor(HudColorRole.GlassHighlight, Color.FromArgb((int)(frostAlpha * 1.25f), 240, 250, 255));
+                        Color botSheen = _config.GetElementColor(HudColorRole.GlassShadow, Color.FromArgb((int)(frostAlpha * 0.60f), 200, 230, 255));
+                        using var aeroGrad = new LinearGradientBrush(bgRect, topSheen, botSheen, LinearGradientMode.Vertical);
+                        if (path != null) g.FillPath(aeroGrad, path); else g.FillRectangle(aeroGrad, 0, 0, w, h);
+                    }
+                    else if (type == 5) // Mica: reflexo neutro grafite
+                    {
+                        Color topSheen = _config.GetElementColor(HudColorRole.GlassHighlight, Color.FromArgb((int)(frostAlpha * 1.15f), 235, 240, 245));
+                        Color botSheen = _config.GetElementColor(HudColorRole.GlassShadow, Color.FromArgb((int)(frostAlpha * 0.65f), 190, 200, 210));
+                        using var micaGrad = new LinearGradientBrush(bgRect, topSheen, botSheen, LinearGradientMode.Vertical);
+                        if (path != null) g.FillPath(micaGrad, path); else g.FillRectangle(micaGrad, 0, 0, w, h);
+                    }
+                    else // 4: Acrílico Fluent Blur e 6: Vidro Fosco Puro (Sheen branco puro glassmorphism)
+                    {
+                        Color topSheen = _config.GetElementColor(HudColorRole.GlassHighlight, Color.FromArgb((int)(frostAlpha * 1.30f), 255, 255, 255));
+                        Color botSheen = _config.GetElementColor(HudColorRole.GlassShadow, Color.FromArgb((int)(frostAlpha * 0.60f), 255, 255, 255));
+                        using var frostGrad = new LinearGradientBrush(bgRect, topSheen, botSheen, LinearGradientMode.Vertical);
+                        if (path != null) g.FillPath(frostGrad, path); else g.FillRectangle(frostGrad, 0, 0, w, h);
+                    }
                 }
 
-                // 2. Respiração Pulsante
-                if (_config.EnableBreathingEffect)
+                // Borda de vidro de 1px branca translúcida estilizada (estilo Glassmorphism do Photoshop da referência do usuário)
+                int rimAlpha = (int)Math.Clamp(15 + (blurLevel * 0.85f), 15, 105);
+                using var rimPen = new Pen(_effects.Apply(_config, HudEffectTarget.Border, _config.GetElementColor(HudColorRole.GlassRim, Color.FromArgb(rimAlpha, 255, 255, 255))), 1f);
+                var innerRect = new RectangleF(0.5f, 0.5f, w - 1f, h - 1f);
+                if (HasShapedSurface)
                 {
-                    float step = 0.025f * speedMultiplier;
-                    if (_glowIncreasing)
-                    {
-                        _glowAlpha += step;
-                        if (_glowAlpha >= 1.0f)
-                        {
-                            _glowAlpha = 1.0f;
-                            _glowIncreasing = false;
-                        }
-                    }
-                    else
-                    {
-                        _glowAlpha -= step;
-                        if (_glowAlpha <= 0.35f)
-                        {
-                            _glowAlpha = 0.35f;
-                            _glowIncreasing = true;
-                        }
-                    }
-                    needsRepaint = true;
+                    using var innerPath = CreateSurfacePath(innerRect, .5f);
+                    g.DrawPath(rimPen, innerPath);
                 }
-                else if (_config.EnableHoverGlowEffect)
+                else
                 {
-                    float step = 0.04f * speedMultiplier;
-                    if (_isMouseOver)
-                    {
-                        if (_glowIncreasing)
-                        {
-                            _glowAlpha += step;
-                            if (_glowAlpha >= 1.0f)
-                            {
-                                _glowAlpha = 1.0f;
-                                _glowIncreasing = false;
-                            }
-                        }
-                        else
-                        {
-                            _glowAlpha -= step;
-                            if (_glowAlpha <= 0.45f)
-                            {
-                                _glowAlpha = 0.45f;
-                                _glowIncreasing = true;
-                            }
-                        }
-                        needsRepaint = true;
-                    }
-                    else
-                    {
-                        if (_glowAlpha > 0.05f)
-                        {
-                            _glowAlpha -= 0.05f * speedMultiplier;
-                            needsRepaint = true;
-                        }
-                        else if (!_config.EnableBadContactEffect)
-                        {
-                            _glowAlpha = 0f;
-                            _glowTimer.Stop();
-                            needsRepaint = true;
-                        }
-                    }
+                    g.DrawRectangle(rimPen, 0.5f, 0.5f, w - 1f, h - 1f);
                 }
-                else if (!_config.EnableBadContactEffect)
-                {
-                    _glowTimer.Stop();
-                    _glowAlpha = 1.0f;
-                    needsRepaint = true;
-                }
-
-                if (needsRepaint)
-                {
-                    this.Invalidate();
-                }
-            };
-
-            if (_config.EnableBreathingEffect || _config.EnableBadContactEffect || (_config.EnableHoverGlowEffect && _isMouseOver))
+            }
+            else if (_config.AreaOpacity > 0)
             {
-                _glowTimer.Start();
+                // Fundo translúcido com opacidade direta (1% a 100%) e cor configurada
+                using var bgBrush = new SolidBrush(Color.FromArgb(_config.AreaOpacity, bgColor));
+                if (path != null)
+                    g.FillPath(bgBrush, path);
+                else
+                    g.FillRectangle(bgBrush, 0, 0, w, h);
+            }
+            else
+            {
+                // Fundo 100% transparente flutuante (apenas métricas visíveis sobre o papel de parede).
+                // Alpha = 1 torna a superfície interativa e arrastável sem ser visível aos olhos.
+                using var clickBrush = new SolidBrush(Color.FromArgb(1, 0, 0, 0));
+                if (path != null)
+                    g.FillPath(clickBrush, path);
+                else
+                    g.FillRectangle(clickBrush, 0, 0, w, h);
             }
         }
 
         private void DrawWidgetBorderAndGlow(Graphics g, int w, int h)
         {
-            bool isHoverActive = _config.EnableHoverGlowEffect && (_isMouseOver || _glowAlpha > 0.05f);
-            bool isBreathing = _config.EnableBreathingEffect;
-            bool isBadContact = _config.EnableBadContactEffect && _flickerBurstTicksRemaining > 0;
-            bool isGlowOnBorder = (isHoverActive || isBreathing || isBadContact) && _config.GlowTargetBorder;
-            bool shouldDrawBorder = _config.ShowBorder || isGlowOnBorder;
-
-            if (shouldDrawBorder)
+            bool animated = _effects.IsActive(_config, HudEffectTarget.Border);
+            if (_config.ShowBorder || animated)
             {
-                Color bColor = _config.GetBorderColor();
-                if (!_config.ShowBorder)
-                {
-                    bColor = Color.FromArgb(200, Master.biblioteca.borderColor);
-                }
+                Color border = _effects.Apply(_config, HudEffectTarget.Border, _config.GetBorderColor());
+                int thickness = Math.Max(1, _config.BorderThickness);
 
-                int bThick = Math.Max(1, _config.BorderThickness);
-
-                if (isGlowOnBorder)
+                void DrawOutline(Color color, float size)
                 {
-                    float factor = (isBreathing || isHoverActive ? _glowAlpha : 1.0f);
-                    if (_config.EnableBadContactEffect && _config.GlowTargetBorder)
+                    float offset = (size - 1) / 2f;
+                    var rect = new RectangleF(offset, offset, w - size, h - size);
+                    if (rect.Width <= 0 || rect.Height <= 0) return;
+                    using var pen = new Pen(color, size);
+                    if (HasShapedSurface)
                     {
-                        factor *= _flickerFactor;
+                        using var path = CreateSurfacePath(rect);
+                        g.DrawPath(pen, path);
                     }
-                    factor = Math.Clamp(factor, 0.05f, 1.3f);
-
-                    int haloAlpha = (int)Math.Clamp(bColor.A * factor * 0.45f, 5, 200);
-                    using var haloPen = new Pen(Color.FromArgb(haloAlpha, bColor.R, bColor.G, bColor.B), bThick + 2.5f);
-                    float hOff = (bThick + 2.5f - 1) / 2f;
-                    g.DrawRectangle(haloPen, hOff, hOff, w - (bThick + 2.5f), h - (bThick + 2.5f));
-
-                    int mainAlpha = (int)Math.Clamp(bColor.A * factor, 15, 255);
-                    using var borderPen = new Pen(Color.FromArgb(mainAlpha, bColor.R, bColor.G, bColor.B), bThick);
-                    float offset = (bThick - 1) / 2f;
-                    g.DrawRectangle(borderPen, offset, offset, w - bThick, h - bThick);
+                    else
+                        g.DrawRectangle(pen, rect.X, rect.Y, rect.Width, rect.Height);
                 }
-                else if (_config.ShowBorder)
-                {
-                    using var borderPen = new Pen(bColor, bThick);
-                    float offset = (bThick - 1) / 2f;
-                    g.DrawRectangle(borderPen, offset, offset, w - bThick, h - bThick);
-                }
+
+                if (animated)
+                    DrawOutline(Color.FromArgb((int)(border.A * .38f), border), thickness + 2.5f);
+                DrawOutline(border, thickness);
             }
 
-            if (!_config.IsFrozen)
+            if (_isPreview || _isInteractiveOverlay) return;
+
+            if (!_config.IsFrozen && !_resizeGripBounds.IsEmpty)
             {
-                using var gripBrush = new SolidBrush(Color.FromArgb(90, 255, 255, 255));
-                g.FillRectangle(gripBrush, w - 4, h - 4, 2, 2);
-                g.FillRectangle(gripBrush, w - 7, h - 4, 2, 2);
-                g.FillRectangle(gripBrush, w - 4, h - 7, 2, 2);
-                g.FillRectangle(gripBrush, w - 10, h - 4, 2, 2);
-                g.FillRectangle(gripBrush, w - 7, h - 7, 2, 2);
-                g.FillRectangle(gripBrush, w - 4, h - 10, 2, 2);
+                using var background = new SolidBrush(Color.FromArgb(144, 20, 20, 20));
+                using var dots = new SolidBrush(Color.FromArgb(208, 245, 245, 245));
+                g.FillRectangle(background, _resizeGripBounds);
+                for (int row = 0; row < 3; row++)
+                {
+                    for (int column = 0; column <= row; column++)
+                        g.FillRectangle(dots, _resizeGripBounds.Right - 4 - column * 3,
+                            _resizeGripBounds.Top + 2 + row * 3, 2, 2);
+                }
             }
 
-            // Destaque de Multi-Seleção (Ctrl + Clique)
-            if (DesktopHudManager.IsWidgetSelected(_config.Id))
+            if (DesktopHudManager.IsWidgetHighlighted(_config.Id))
             {
                 using var selPen = new Pen(Color.FromArgb(250, 0, 230, 255), 2f) { DashStyle = DashStyle.Dash };
-                g.DrawRectangle(selPen, 1, 1, w - 3, h - 3);
+                if (HasShapedSurface)
+                {
+                    using var selPath = CreateSurfacePath(new RectangleF(1, 1, w - 3, h - 3));
+                    g.DrawPath(selPen, selPath);
+                }
+                else
+                {
+                    g.DrawRectangle(selPen, 1, 1, w - 3, h - 3);
+                }
 
                 using var handleBrush = new SolidBrush(Color.FromArgb(255, 0, 230, 255));
                 g.FillRectangle(handleBrush, 0, 0, 6, 6);
@@ -392,28 +615,22 @@ namespace Master.Forms
             }
         }
 
-        private Color ApplyTextGlow(Color baseColor)
-        {
-            if (!_config.GlowTargetText) return baseColor;
-            bool isHoverActive = _config.EnableHoverGlowEffect && (_isMouseOver || _glowAlpha > 0.05f);
-            bool isBreathing = _config.EnableBreathingEffect;
-            bool isBadContact = _config.EnableBadContactEffect && _flickerBurstTicksRemaining > 0;
-            if (!isHoverActive && !isBreathing && !isBadContact) return baseColor;
+        protected virtual void RenderOverlayContent(Graphics graphics, int width, int height) { }
 
-            // Modula o brilho real RGB e canal Alpha para que o efeito seja evidente mesmo com ClearTypeGridFit
-            float factor = (isBreathing || isHoverActive ? _glowAlpha : 1.0f);
-            if (_config.EnableBadContactEffect && _config.GlowTargetText)
-            {
-                factor *= _flickerFactor;
-            }
-            factor = Math.Clamp(factor, 0.05f, 1.3f);
-            float bloom = Math.Max(0f, (factor - 0.75f) / 0.25f) * 0.25f;
-            int r = (int)Math.Clamp(baseColor.R * factor + (255 - baseColor.R) * bloom, 0, 255);
-            int g = (int)Math.Clamp(baseColor.G * factor + (255 - baseColor.G) * bloom, 0, 255);
-            int b = (int)Math.Clamp(baseColor.B * factor + (255 - baseColor.B) * bloom, 0, 255);
-            int a = (int)Math.Clamp(baseColor.A * factor, 20, 255);
-            return Color.FromArgb(a, r, g, b);
-        }
+        protected virtual Rectangle GetWidgetSurfaceBounds(int width, int height) => new(0, 0, width, height);
+
+        protected Color ApplyTextGlow(Color color) => _effects.Apply(_config, HudEffectTarget.Text, color);
+
+        private Color TextColor(HudColorRole role, Color fallback) =>
+            ApplyTextGlow(_config.GetElementColor(role, fallback));
+
+        protected Color ChartColor(Color color) => _effects.Apply(_config, HudEffectTarget.Chart, color);
+
+        private Color ChartColor(HudColorRole role, Color fallback) => ChartColor(_config.GetElementColor(role, fallback));
+
+        private Color SeriesFill(HudSeriesConfig? series, Color color, int alpha) =>
+            ChartColor(HudWidgetConfig.ReadColor(series?.FillColorHex,
+                _config.GetElementColor(HudColorRole.ChartFill, Color.FromArgb(alpha, color))));
 
         public void SetReversed(bool isReversed)
         {
@@ -421,33 +638,188 @@ namespace Master.Forms
             this.Invalidate();
         }
 
-        public void ApplyConfig()
-        {
-            this.Location = new Point(_config.X, _config.Y);
-            this.Size = new Size(_config.Width, _config.Height);
-            SetTopMost(_config.IsTopMost);
-            SetFrozen(_config.IsFrozen);
+        private Rectangle _resizeGripBounds;
 
-            // Inicia ou interrompe o timer de respiração/brilho conforme a configuração salva
-            if (_config.EnableBreathingEffect || _config.EnableHoverGlowEffect || _config.EnableBadContactEffect)
+        private static Rectangle FindResizeGrip(Rectangle viewport, Region? surface)
+        {
+            const int gripSize = 12;
+            viewport.Inflate(-1, -1);
+            if (viewport.Width < gripSize || viewport.Height < gripSize) return Rectangle.Empty;
+
+            var grip = new Rectangle(viewport.Right - gripSize, viewport.Bottom - gripSize, gripSize, gripSize);
+            if (surface == null || Fits(grip)) return grip;
+
+            var center = new Point(viewport.Left + (viewport.Width - gripSize) / 2,
+                viewport.Top + (viewport.Height - gripSize) / 2);
+            var best = new Rectangle(center, grip.Size);
+            if (!Fits(best))
             {
-                InitGlowTimer();
-                if (_config.EnableBreathingEffect || _config.EnableBadContactEffect)
+                using var visibleShape = surface.Clone();
+                visibleShape.Intersect(viewport);
+                using var transform = new Matrix();
+                var widest = visibleShape.GetRegionScans(transform).DefaultIfEmpty().MaxBy(scan => scan.Width);
+                if (widest.IsEmpty) return Rectangle.Empty;
+
+                center = new Point((int)(widest.X + (widest.Width - gripSize) / 2),
+                    (int)(widest.Y + (widest.Height - gripSize) / 2));
+                center.X = Math.Clamp(center.X, viewport.Left, viewport.Right - gripSize);
+                center.Y = Math.Clamp(center.Y, viewport.Top, viewport.Bottom - gripSize);
+                best.Location = center;
+            }
+            float inside = 0;
+            float outside = 1;
+            for (int i = 0; i < 14; i++)
+            {
+                float step = (inside + outside) / 2;
+                var candidate = new Rectangle(
+                    center.X + (int)((grip.X - center.X) * step),
+                    center.Y + (int)((grip.Y - center.Y) * step), gripSize, gripSize);
+                if (Fits(candidate))
                 {
-                    if (_glowTimer != null && !_glowTimer.Enabled)
-                    {
-                        _glowTimer.Start();
-                    }
+                    best = candidate;
+                    inside = step;
                 }
+                else outside = step;
+            }
+            return best;
+
+            bool Fits(Rectangle rect) => surface.IsVisible(rect.Left, rect.Top) &&
+                surface.IsVisible(rect.Right - 1, rect.Top) &&
+                surface.IsVisible(rect.Left, rect.Bottom - 1) &&
+                surface.IsVisible(rect.Right - 1, rect.Bottom - 1);
+        }
+
+        public void UpdateRegion()
+        {
+            if (!this.IsHandleCreated) return;
+            int w = this.ClientSize.Width;
+            int h = this.ClientSize.Height;
+            if (w <= 0 || h <= 0) return;
+
+            if (HasShapedSurface && GetWidgetSurfaceBounds(w, h) == new Rectangle(0, 0, w, h))
+            {
+                using var path = CreateSurfacePath(new RectangleF(0, 0, w, h));
+                this.Region = new Region(path);
             }
             else
             {
-                _glowTimer?.Stop();
-                _glowAlpha = 1.0f;
-                _flickerFactor = 1.0f;
+                this.Region = null;
+            }
+            UpdateResizeGrip();
+        }
+
+        private void UpdateResizeGrip()
+        {
+            var viewport = ClientRectangle;
+            if (IsDecorativePanel)
+            {
+                var workingArea = Screen.FromRectangle(Bounds).WorkingArea;
+                workingArea.Offset(-Left, -Top);
+                var visible = Rectangle.Intersect(viewport, workingArea);
+                if (!visible.IsEmpty) viewport = visible;
+            }
+            _resizeGripBounds = FindResizeGrip(viewport, Region);
+        }
+
+        protected override void OnResize(EventArgs e)
+        {
+            base.OnResize(e);
+            UpdateRegion();
+            UpdateGlassState();
+        }
+
+        public void ApplyConfig(HudWidgetConfig? config = null) => ApplyConfig(config, null);
+
+        internal void ApplyConfig(HudWidgetConfig? config, Rectangle? bounds)
+        {
+            if (config != null) _config = config;
+            Bounds = bounds ?? new Rectangle(_config.X, _config.Y, _config.Width, _config.Height);
+            SetTopMost(_config.IsTopMost);
+            SetFrozen(_config.IsFrozen);
+            UpdateRegion();
+
+            SyncMediaPlayback();
+            SyncAudioWave();
+            SyncTerminalAnimation();
+            UpdateEffectTimer();
+            UpdateGlassState();
+            this.Invalidate();
+        }
+
+        public void SyncGlassBackdrop()
+        {
+            if (IsDisposed || !IsHandleCreated) return;
+
+            if (!Visible || UsesTransparentDesign || !_config.EnableGlassEffect || _config.GlassEffectType is < 3 or > 5)
+            {
+                if (_glassBackdrop != null && _glassBackdrop.IsVisible)
+                {
+                    _glassBackdrop.Hide();
+                }
+                return;
             }
 
-            this.Invalidate();
+            _glassBackdrop ??= new DesktopHudGlassBackdrop();
+            if (_glassBackdrop.Topmost != TopMost)
+                _glassBackdrop.Topmost = TopMost;
+
+            Rectangle surface = GetWidgetSurfaceBounds(Width, Height);
+            _glassBackdrop.UpdateGeometry(Left + surface.X, Top + surface.Y, surface.Width, surface.Height, _config.BorderCornerRadius);
+
+            Color tintColor = _config.GetBackgroundColor();
+            int blurLevel = Math.Clamp(_config.GlassBlurLevel, 1, 100);
+            int state = _config.GlassEffectType;
+            if (state > 5) state = 4; // Acrílico Fluent
+
+            int r = tintColor.R;
+            int g = tintColor.G;
+            int b = tintColor.B;
+            if (state == 3) // Aero Glass
+            {
+                r = Math.Min(255, r + 10);
+                g = Math.Min(255, g + 25);
+                b = Math.Min(255, b + 40);
+            }
+            else if (state == 5) // Mica
+            {
+                r = Math.Min(255, r + 15);
+                g = Math.Min(255, g + 15);
+                b = Math.Min(255, b + 18);
+            }
+
+            // Escala de opacidade do blur no DWM (1% = 8 leve a 100% = 235 fosco denso)
+            byte blurOpacity = (byte)Math.Clamp((int)(_config.AreaOpacity * 0.4f) + (int)(blurLevel * 2.15f), 8, 235);
+            int gradientColor = unchecked((int)(((uint)blurOpacity << 24) | ((uint)b << 16) | ((uint)g << 8) | (uint)r));
+
+            if (!_glassBackdrop.IsVisible) _glassBackdrop.Show();
+            var backdropShape = IsDecorativePanel ? _config.PanelShape : HudPanelShape.Rectangle;
+            _glassBackdrop.ApplyShape(surface.Size, backdropShape, IsDecorativePanel ? _config.PanelShapeRotation : 0, _config.PanelTaperPercent);
+            _glassBackdrop.ApplyAccent(state, gradientColor);
+            PlaceGlassBehindWidget();
+        }
+
+        private void PlaceGlassBehindWidget()
+        {
+            if (!Visible || !IsHandleCreated || _glassBackdrop is not { IsVisible: true }) return;
+            var backdrop = new System.Windows.Interop.WindowInteropHelper(_glassBackdrop).Handle;
+            if (backdrop == IntPtr.Zero) return;
+            Rectangle surface = GetWidgetSurfaceBounds(Width, Height);
+            DesktopHudGlassBackdrop.SetWindowPos(backdrop, Handle, Left + surface.X, Top + surface.Y,
+                surface.Width, surface.Height, SWP_NOACTIVATE);
+        }
+
+        public void UpdateGlassState()
+        {
+            if (!this.IsHandleCreated) return;
+
+            try
+            {
+                UpdateRegion();
+                SyncGlassBackdrop();
+            }
+            catch { }
+
+            RenderToScreen();
         }
 
         private void BuildContextMenu()
@@ -562,7 +934,7 @@ namespace Master.Forms
 
         private void OnHardwareMetricsUpdated(Dictionary<string, float> metrics)
         {
-            if (this.IsDisposed || !this.Visible) return;
+            if (IsDecorativePanel || UsesTransparentDesign || IsDisposed || !Visible) return;
 
             try
             {
@@ -580,7 +952,7 @@ namespace Master.Forms
 
         private void OnSystemSnapshotReady()
         {
-            if (this.IsDisposed || !this.Visible) return;
+            if (IsDecorativePanel || UsesTransparentDesign || IsDisposed || !Visible) return;
 
             try
             {
@@ -596,17 +968,142 @@ namespace Master.Forms
             catch { }
         }
 
+        protected override void OnPaintBackground(PaintEventArgs e)
+        {
+        }
+
         protected override void OnPaint(PaintEventArgs e)
         {
             base.OnPaint(e);
+            RenderToScreen();
+        }
 
-            Graphics g = e.Graphics;
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-            g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
+        public new void Invalidate()
+        {
+            if (this.IsDisposed || !this.IsHandleCreated) return;
+            if (this.InvokeRequired)
+            {
+                try { this.BeginInvoke(new Action(RenderToScreen)); } catch { }
+            }
+            else
+            {
+                RenderToScreen();
+            }
+        }
 
-            int w = this.ClientSize.Width;
-            int h = this.ClientSize.Height;
+        public void RenderToScreen()
+        {
+            if (IsDisposed || !IsHandleCreated || !Visible) return;
+            int w = Width;
+            int h = this.Height;
             if (w <= 10 || h <= 10) return;
+
+            try
+            {
+                using var bmp = new Bitmap(w, h, System.Drawing.Imaging.PixelFormat.Format32bppPArgb);
+                using (var g = Graphics.FromImage(bmp))
+                {
+                    g.Clear(Color.Transparent);
+                    g.SmoothingMode = SmoothingMode.AntiAlias;
+                    g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
+
+                    RenderWidgetContent(g, w, h);
+                }
+
+                SetBitmap(bmp);
+            }
+            catch { }
+        }
+
+        private readonly object _renderLock = new object();
+
+        public void SetBitmap(Bitmap bitmap)
+        {
+            if (this.IsDisposed || !this.IsHandleCreated) return;
+            if (bitmap.Width <= 0 || bitmap.Height <= 0) return;
+
+            lock (_renderLock) SetLayeredBitmap(Handle, Location, bitmap);
+        }
+
+        internal static void SetLayeredBitmap(IntPtr window, Point location, Bitmap bitmap)
+        {
+            IntPtr screenDc = GetDC(IntPtr.Zero);
+            IntPtr memDc = CreateCompatibleDC(screenDc);
+            IntPtr hBitmap = IntPtr.Zero;
+            IntPtr oldBitmap = IntPtr.Zero;
+            try
+            {
+                hBitmap = bitmap.GetHbitmap(Color.FromArgb(0));
+                oldBitmap = SelectObject(memDc, hBitmap);
+                SIZE size = new SIZE(bitmap.Width, bitmap.Height);
+                POINT source = new POINT(0, 0);
+                POINT destination = new POINT(location.X, location.Y);
+                BLENDFUNCTION blend = new BLENDFUNCTION { SourceConstantAlpha = 255, AlphaFormat = 1 };
+                if (!UpdateLayeredWindow(window, screenDc, ref destination, ref size, memDc, ref source, 0, ref blend, 2))
+                    System.Diagnostics.Debug.WriteLine($"UpdateLayeredWindow: {Marshal.GetLastWin32Error()}");
+            }
+            catch (System.Runtime.InteropServices.ExternalException) { }
+            finally
+            {
+                if (hBitmap != IntPtr.Zero)
+                {
+                    SelectObject(memDc, oldBitmap);
+                    DeleteObject(hBitmap);
+                }
+                DeleteDC(memDc);
+                ReleaseDC(IntPtr.Zero, screenDc);
+            }
+        }
+
+        protected override void OnLocationChanged(EventArgs e)
+        {
+            base.OnLocationChanged(e);
+            if (IsHandleCreated && IsDecorativePanel) UpdateResizeGrip();
+            SyncGlassBackdrop();
+            RenderToScreen();
+        }
+
+        private void RenderWidgetContent(Graphics g, int w, int h)
+        {
+            if (IsAudioWave)
+            {
+                RenderAudioWave(g, w, h);
+                return;
+            }
+            if (IsMediaPlayer)
+            {
+                RenderMediaPlayer(g, w, h);
+                return;
+            }
+            _series = _config.GetVisibleSeries();
+            // Fundo do Widget (Glassmorphism / Vidro Fosco ou Preenchimento Reto/Arredondado)
+            if (_isInteractiveOverlay)
+            {
+                Rectangle surface = GetWidgetSurfaceBounds(w, h);
+                var state = g.Save();
+                g.TranslateTransform(surface.Left, surface.Top);
+                var backgroundState = g.Save();
+                g.SetClip(new Rectangle(0, 0, surface.Width, surface.Height), CombineMode.Intersect);
+                RenderWidgetBackground(g, surface.Width, surface.Height);
+                DrawWidgetBorderAndGlow(g, surface.Width, surface.Height);
+                g.Restore(backgroundState);
+                RenderOverlayContent(g, surface.Width, surface.Height);
+                g.Restore(state);
+                return;
+            }
+            RenderWidgetBackground(g, w, h);
+
+            if (IsDecorativePanel)
+            {
+                DrawWidgetBorderAndGlow(g, w, h);
+                return;
+            }
+            if (_config.GraphStyle == HudGraphStyle.DateTimeAnalog)
+            {
+                RenderAnalogClock(g, w, h, DateTime.Now);
+                DrawWidgetBorderAndGlow(g, w, h);
+                return;
+            }
 
             // Estilos de Visualização Especializados
             if (_config.GraphStyle == HudGraphStyle.TextTableConky)
@@ -661,76 +1158,82 @@ namespace Master.Forms
 
             if (!isPolarStyle)
             {
-                using var basePen = new Pen(Color.FromArgb(40, 255, 255, 255), 1f);
+                using var basePen = new Pen(ChartColor(HudColorRole.ChartGrid, Color.FromArgb(40, 255, 255, 255)), 1f);
                 g.DrawLine(basePen, plotArea.Left, plotArea.Bottom, plotArea.Right, plotArea.Bottom);
             }
 
-            int seriesCount = _config.Series.Count;
-            if (seriesCount == 0) return;
+            var legendSeries = _series;
+            var monitor = HardwareMonitorService.Instance;
+            _series = legendSeries.Where(series => monitor.TryGetCurrentValue(series.SensorId, out _)).ToArray();
+            int seriesCount = _series.Count;
 
             int historyCount = Math.Max(20, Math.Min(plotArea.Width, 80));
             float xStep = (float)plotArea.Width / Math.Max(1, historyCount - 1);
 
             // Renderiza conforme o modelo de gráfico selecionado
-            switch (_config.GraphStyle)
+            if (seriesCount > 0 && plotArea.Width > 0 && plotArea.Height > 0)
             {
-                case HudGraphStyle.Equalizer:
-                    RenderEqualizerStyle(g, plotArea);
-                    break;
-                case HudGraphStyle.Bars:
-                    RenderBarsStyle(g, plotArea, historyCount, xStep);
-                    break;
-                case HudGraphStyle.DigitalStep:
-                    RenderDigitalStepStyle(g, plotArea, historyCount, xStep);
-                    break;
-                case HudGraphStyle.Dots:
-                    RenderDotsStyle(g, plotArea, historyCount, xStep);
-                    break;
-                case HudGraphStyle.SmoothLine:
-                    RenderLineAndAreaStyle(g, plotArea, historyCount, xStep, false);
-                    break;
-                case HudGraphStyle.RadarSpider:
-                    RenderRadarSpiderStyle(g, plotArea);
-                    break;
-                case HudGraphStyle.CircleProgress:
-                    RenderCircleProgressStyle(g, plotArea);
-                    break;
-                case HudGraphStyle.HalfGauge:
-                    RenderHalfGaugeStyle(g, plotArea);
-                    break;
-                case HudGraphStyle.DonutChart:
-                    RenderDonutChartStyle(g, plotArea);
-                    break;
-                case HudGraphStyle.Coxcomb:
-                    RenderCoxcombStyle(g, plotArea);
-                    break;
-                case HudGraphStyle.LinearProgressBar:
-                    RenderLinearProgressStyle(g, plotArea);
-                    break;
-                case HudGraphStyle.VerticalProgressBar:
-                    RenderVerticalProgressStyle(g, plotArea);
-                    break;
-                case HudGraphStyle.ArcGauge240:
-                    RenderArcGauge240Style(g, plotArea);
-                    break;
-                case HudGraphStyle.FullCircularGauge:
-                    RenderFullCircularGaugeStyle(g, plotArea);
-                    break;
-                case HudGraphStyle.Lollipop:
-                    RenderLollipopStyle(g, plotArea);
-                    break;
-                case HudGraphStyle.PieChart:
-                    RenderPieChartStyle(g, plotArea);
-                    break;
-                case HudGraphStyle.Waveform:
-                    RenderWaveformStyle(g, plotArea, historyCount, xStep);
-                    break;
-                case HudGraphStyle.AreaGradient:
-                default:
-                    RenderLineAndAreaStyle(g, plotArea, historyCount, xStep, true);
-                    break;
+                switch (_config.GraphStyle)
+                {
+                    case HudGraphStyle.Equalizer:
+                        RenderEqualizerStyle(g, plotArea);
+                        break;
+                    case HudGraphStyle.Bars:
+                        RenderBarsStyle(g, plotArea, historyCount, xStep);
+                        break;
+                    case HudGraphStyle.DigitalStep:
+                        RenderDigitalStepStyle(g, plotArea, historyCount, xStep);
+                        break;
+                    case HudGraphStyle.Dots:
+                        RenderDotsStyle(g, plotArea, historyCount, xStep);
+                        break;
+                    case HudGraphStyle.SmoothLine:
+                        RenderLineAndAreaStyle(g, plotArea, historyCount, xStep, false);
+                        break;
+                    case HudGraphStyle.RadarSpider:
+                        RenderRadarSpiderStyle(g, plotArea);
+                        break;
+                    case HudGraphStyle.CircleProgress:
+                        RenderCircleProgressStyle(g, plotArea);
+                        break;
+                    case HudGraphStyle.HalfGauge:
+                        RenderHalfGaugeStyle(g, plotArea);
+                        break;
+                    case HudGraphStyle.DonutChart:
+                        RenderDonutChartStyle(g, plotArea);
+                        break;
+                    case HudGraphStyle.Coxcomb:
+                        RenderCoxcombStyle(g, plotArea);
+                        break;
+                    case HudGraphStyle.LinearProgressBar:
+                        RenderLinearProgressStyle(g, plotArea);
+                        break;
+                    case HudGraphStyle.VerticalProgressBar:
+                        RenderVerticalProgressStyle(g, plotArea);
+                        break;
+                    case HudGraphStyle.ArcGauge240:
+                        RenderArcGauge240Style(g, plotArea);
+                        break;
+                    case HudGraphStyle.FullCircularGauge:
+                        RenderFullCircularGaugeStyle(g, plotArea);
+                        break;
+                    case HudGraphStyle.Lollipop:
+                        RenderLollipopStyle(g, plotArea);
+                        break;
+                    case HudGraphStyle.PieChart:
+                        RenderPieChartStyle(g, plotArea);
+                        break;
+                    case HudGraphStyle.Waveform:
+                        RenderWaveformStyle(g, plotArea, historyCount, xStep);
+                        break;
+                    case HudGraphStyle.AreaGradient:
+                    default:
+                        RenderLineAndAreaStyle(g, plotArea, historyCount, xStep, true);
+                        break;
+                }
             }
 
+            _series = legendSeries;
             // Cabeçalho e Legendas com Posicionamento e Quebra de Linha Automática
             if (!legendArea.IsEmpty)
             {
@@ -746,9 +1249,9 @@ namespace Master.Forms
 
         private void RenderLineAndAreaStyle(Graphics g, Rectangle plotArea, int historyCount, float xStep, bool fillArea)
         {
-            for (int sIdx = 0; sIdx < _config.Series.Count; sIdx++)
+            for (int sIdx = 0; sIdx < _series.Count; sIdx++)
             {
-                var sCfg = _config.Series[sIdx];
+                var sCfg = _series[sIdx];
                 float[] history = HardwareMonitorService.Instance.GetHistory(sCfg.SensorId, historyCount);
                 if (history.Length < 2) continue;
 
@@ -757,7 +1260,7 @@ namespace Master.Forms
 
                 if (_config.BlinkOnPeak && curVal >= _config.PeakThreshold && _blinkState)
                 {
-                    baseColor = Color.FromArgb(255, 255, 50, 50);
+                    baseColor = _config.GetElementColor(HudColorRole.ChartPeak, Color.FromArgb(255, 255, 50, 50));
                 }
 
                 PointF[] points = new PointF[history.Length];
@@ -780,8 +1283,8 @@ namespace Master.Forms
                     fillPath.AddLine(points[^1].X, plotArea.Bottom, points[0].X, plotArea.Bottom);
                     fillPath.CloseFigure();
 
-                    Color topFill = Color.FromArgb(_config.AreaOpacity, baseColor);
-                    Color botFill = Color.FromArgb(0, baseColor);
+                    Color topFill = SeriesFill(sCfg, baseColor, _config.AreaOpacity);
+                    Color botFill = Color.FromArgb(0, topFill);
 
                     using var brush = new LinearGradientBrush(plotArea, topFill, botFill, LinearGradientMode.Vertical);
                     g.FillPath(brush, fillPath);
@@ -789,7 +1292,7 @@ namespace Master.Forms
 
                 if (points.Length >= 2)
                 {
-                    using var pen = new Pen(baseColor, _config.LineThickness) { LineJoin = LineJoin.Round };
+                    using var pen = new Pen(ChartColor(baseColor), _config.LineThickness) { LineJoin = LineJoin.Round };
                     g.DrawCurve(pen, points, 0.35f);
                 }
             }
@@ -797,16 +1300,16 @@ namespace Master.Forms
 
         private void RenderBarsStyle(Graphics g, Rectangle plotArea, int historyCount, float xStep)
         {
-            int sCount = _config.Series.Count;
+            int sCount = _series.Count;
             float barW = Math.Max(1.5f, (xStep / sCount) - 0.5f);
 
             for (int sIdx = 0; sIdx < sCount; sIdx++)
             {
-                var sCfg = _config.Series[sIdx];
+                var sCfg = _series[sIdx];
                 float[] history = HardwareMonitorService.Instance.GetHistory(sCfg.SensorId, historyCount);
                 Color baseColor = sCfg.GetColor();
 
-                using var brush = new SolidBrush(Color.FromArgb(Math.Max((int)_config.AreaOpacity, 180), baseColor));
+                using var brush = new SolidBrush(SeriesFill(sCfg, baseColor, Math.Max((int)_config.AreaOpacity, 180)));
 
                 for (int i = 0; i < history.Length; i++)
                 {
@@ -826,14 +1329,14 @@ namespace Master.Forms
 
         private void RenderEqualizerStyle(Graphics g, Rectangle plotArea)
         {
-            int sCount = _config.Series.Count;
+            int sCount = _series.Count;
             float slotW = (float)plotArea.Width / sCount;
             float barW = Math.Max(4f, slotW - 3f);
             int numBlocks = 12;
 
             for (int sIdx = 0; sIdx < sCount; sIdx++)
             {
-                var sCfg = _config.Series[sIdx];
+                var sCfg = _series[sIdx];
                 float curVal = HardwareMonitorService.Instance.GetCurrentValue(sCfg.SensorId);
                 float max = sCfg.MaxValue > 0 ? sCfg.MaxValue : 100f;
                 float normalized = Math.Clamp(curVal / max, 0f, 1f);
@@ -848,7 +1351,7 @@ namespace Master.Forms
                     float y = plotArea.Bottom - ((b + 1) * (blockH + 1.5f));
 
                     bool isActive = b < activeBlocks;
-                    Color blockColor = isActive ? baseColor : Color.FromArgb(25, 255, 255, 255);
+                    Color blockColor = isActive ? ChartColor(baseColor) : ChartColor(HudColorRole.ChartTrack, Color.FromArgb(25, 255, 255, 255));
 
                     using var brush = new SolidBrush(blockColor);
                     g.FillRectangle(brush, x, y, barW, blockH);
@@ -858,14 +1361,14 @@ namespace Master.Forms
 
         private void RenderDigitalStepStyle(Graphics g, Rectangle plotArea, int historyCount, float xStep)
         {
-            for (int sIdx = 0; sIdx < _config.Series.Count; sIdx++)
+            for (int sIdx = 0; sIdx < _series.Count; sIdx++)
             {
-                var sCfg = _config.Series[sIdx];
+                var sCfg = _series[sIdx];
                 float[] history = HardwareMonitorService.Instance.GetHistory(sCfg.SensorId, historyCount);
                 if (history.Length < 2) continue;
 
                 Color baseColor = sCfg.GetColor();
-                using var pen = new Pen(baseColor, _config.LineThickness);
+                using var pen = new Pen(ChartColor(baseColor), _config.LineThickness);
 
                 for (int i = 0; i < history.Length - 1; i++)
                 {
@@ -886,13 +1389,13 @@ namespace Master.Forms
 
         private void RenderDotsStyle(Graphics g, Rectangle plotArea, int historyCount, float xStep)
         {
-            for (int sIdx = 0; sIdx < _config.Series.Count; sIdx++)
+            for (int sIdx = 0; sIdx < _series.Count; sIdx++)
             {
-                var sCfg = _config.Series[sIdx];
+                var sCfg = _series[sIdx];
                 float[] history = HardwareMonitorService.Instance.GetHistory(sCfg.SensorId, historyCount);
                 Color baseColor = sCfg.GetColor();
 
-                using var brush = new SolidBrush(baseColor);
+                using var brush = new SolidBrush(ChartColor(baseColor));
                 float radius = Math.Max(2f, _config.LineThickness * 1.4f);
 
                 for (int i = 0; i < history.Length; i++)
@@ -910,7 +1413,7 @@ namespace Master.Forms
 
         private void RenderRadarSpiderStyle(Graphics g, Rectangle plotArea)
         {
-            int sCount = _config.Series.Count;
+            int sCount = _series.Count;
             if (sCount == 0) return;
 
             float cx = plotArea.Left + plotArea.Width / 2f;
@@ -935,7 +1438,7 @@ namespace Master.Forms
             }
 
             // Círculo/Polígono Exterior Limítrofe
-            using (var outerPen = new Pen(Color.FromArgb(120, 200, 220, 240), 1.2f))
+            using (var outerPen = new Pen(ChartColor(HudColorRole.ChartOutline, Color.FromArgb(120, 200, 220, 240)), 1.2f))
             {
                 if (numSpokes >= 12)
                     g.DrawEllipse(outerPen, cx - R, cy - R, R * 2, R * 2);
@@ -944,9 +1447,9 @@ namespace Master.Forms
             }
 
             // Anéis Concêntricos de Grade (Grade Poligonal estilo ScottPlot)
-            using (var gridPen = new Pen(Color.FromArgb(35, 200, 220, 230), 1f))
+            using (var gridPen = new Pen(ChartColor(HudColorRole.ChartGrid, Color.FromArgb(35, 200, 220, 230)), 1f))
             using (var tickFont = new Font("Segoe UI", 6f))
-            using (var tickBrush = new SolidBrush(Color.FromArgb(140, 200, 215, 230)))
+            using (var tickBrush = new SolidBrush(TextColor(HudColorRole.ChartScale, Color.FromArgb(140, 200, 215, 230))))
             {
                 float[] fractions = { 0.25f, 0.50f, 0.75f };
                 int[] tickVals = { 25, 50, 75 };
@@ -973,7 +1476,7 @@ namespace Master.Forms
             }
 
             // Eixos Radiais (Spokes do centro até o polígono externo)
-            using (var spokePen = new Pen(Color.FromArgb(45, 200, 220, 230), 1f))
+            using (var spokePen = new Pen(ChartColor(HudColorRole.ChartGrid, Color.FromArgb(45, 200, 220, 230)), 1f))
             {
                 for (int i = 0; i < numSpokes; i++)
                 {
@@ -986,7 +1489,7 @@ namespace Master.Forms
 
             for (int sIdx = 0; sIdx < sCount; sIdx++)
             {
-                var sCfg = _config.Series[sIdx];
+                var sCfg = _series[sIdx];
                 Color sColor = sCfg.GetColor();
                 float max = sCfg.MaxValue > 0 ? sCfg.MaxValue : 100f;
                 float curVal = HardwareMonitorService.Instance.GetCurrentValue(sCfg.SensorId);
@@ -1010,20 +1513,20 @@ namespace Master.Forms
                 }
 
                 // Preenchimento translúcido com a cor exclusiva deste HD/série
-                using (var fillBrush = new SolidBrush(Color.FromArgb((int)(opacity * 0.40f), sColor)))
+                using (var fillBrush = new SolidBrush(SeriesFill(sCfg, sColor, (int)(opacity * 0.40f))))
                 {
                     g.FillPolygon(fillBrush, poly);
                 }
 
                 // Borda do polígono deste HD/série
-                using (var strokePen = new Pen(sColor, Math.Max(1.4f, _config.LineThickness)) { LineJoin = LineJoin.Round })
+                using (var strokePen = new Pen(ChartColor(sColor), Math.Max(1.4f, _config.LineThickness)) { LineJoin = LineJoin.Round })
                 {
                     g.DrawPolygon(strokePen, poly);
                 }
 
                 // Vértices luminosos
-                using (var ptBrush = new SolidBrush(sColor))
-                using (var ptInner = new SolidBrush(Color.White))
+                using (var ptBrush = new SolidBrush(ChartColor(sColor)))
+                using (var ptInner = new SolidBrush(ChartColor(HudColorRole.ChartMarker, Color.White)))
                 {
                     foreach (var pt in poly)
                     {
@@ -1036,10 +1539,10 @@ namespace Master.Forms
 
         private void RenderHalfGaugeStyle(Graphics g, Rectangle plotArea)
         {
-            int sCount = _config.Series.Count;
+            int sCount = _series.Count;
             if (sCount == 0) return;
 
-            var sCfg = _config.Series[0];
+            var sCfg = _series[0];
             float curVal = HardwareMonitorService.Instance.GetCurrentValue(sCfg.SensorId);
             float max = sCfg.MaxValue > 0 ? sCfg.MaxValue : 100f;
             float norm = Math.Clamp(curVal / max, 0f, 1f);
@@ -1051,14 +1554,14 @@ namespace Master.Forms
             RectangleF arcRect = new RectangleF(cx - R, cy - R, R * 2, R * 2);
 
             // Trilho semicircular de fundo (180° de 180° a 360°)
-            using (var bgPen = new Pen(Color.FromArgb(35, 255, 255, 255), thickness) { StartCap = LineCap.Round, EndCap = LineCap.Round })
+            using (var bgPen = new Pen(ChartColor(HudColorRole.ChartTrack, Color.FromArgb(35, 255, 255, 255)), thickness) { StartCap = LineCap.Round, EndCap = LineCap.Round })
             {
                 g.DrawArc(bgPen, arcRect, 180f, 180f);
             }
 
             // Arco de progresso ativo
             Color activeColor = sCfg.GetColor();
-            using (var progPen = new Pen(activeColor, thickness) { StartCap = LineCap.Round, EndCap = LineCap.Round })
+            using (var progPen = new Pen(ChartColor(activeColor), thickness) { StartCap = LineCap.Round, EndCap = LineCap.Round })
             {
                 float sweep = 180f * norm;
                 if (sweep > 0.1f)
@@ -1067,7 +1570,7 @@ namespace Master.Forms
 
             // Marcações ao redor do velocímetro (0%, 50%, 100%)
             using (var tickFont = new Font("Segoe UI", 6.5f))
-            using (var tickBrush = new SolidBrush(Color.FromArgb(160, 200, 210, 220)))
+            using (var tickBrush = new SolidBrush(TextColor(HudColorRole.ChartScale, Color.FromArgb(160, 200, 210, 220))))
             {
                 g.DrawString("0", tickFont, tickBrush, cx - R - 6, cy - 12);
                 g.DrawString("50", tickFont, tickBrush, cx - 6, cy - R - 13);
@@ -1078,18 +1581,18 @@ namespace Master.Forms
             float pointerAngle = (float)(Math.PI + norm * Math.PI);
             float px = cx + (float)Math.Cos(pointerAngle) * (R - thickness / 2f);
             float py = cy + (float)Math.Sin(pointerAngle) * (R - thickness / 2f);
-            using (var needlePen = new Pen(Color.White, 2f))
+            using (var needlePen = new Pen(ChartColor(HudColorRole.ChartNeedle, Color.White), 2f))
             {
                 g.DrawLine(needlePen, cx, cy, px, py);
             }
-            using (var centerDot = new SolidBrush(activeColor))
+            using (var centerDot = new SolidBrush(ChartColor(HudColorRole.ChartMarker, activeColor)))
             {
                 g.FillEllipse(centerDot, cx - 4, cy - 4, 8, 8);
             }
 
             // Valor central numérico
             using var valFont = new Font("Segoe UI", 11f, FontStyle.Bold);
-            using var valBrush = new SolidBrush(Color.White);
+            using var valBrush = new SolidBrush(TextColor(HudColorRole.ChartValue, Color.White));
             string valText = $"{curVal:0.#}%";
             SizeF valSz = g.MeasureString(valText, valFont);
             g.DrawString(valText, valFont, valBrush, cx - valSz.Width / 2f, cy - R * 0.55f);
@@ -1097,7 +1600,7 @@ namespace Master.Forms
 
         private void RenderDonutChartStyle(Graphics g, Rectangle plotArea)
         {
-            int sCount = _config.Series.Count;
+            int sCount = _series.Count;
             if (sCount == 0) return;
 
             float cx = plotArea.Left + plotArea.Width / 2f;
@@ -1111,7 +1614,7 @@ namespace Master.Forms
             float[] vals = new float[sCount];
             for (int i = 0; i < sCount; i++)
             {
-                vals[i] = Math.Max(0.1f, HardwareMonitorService.Instance.GetCurrentValue(_config.Series[i].SensorId));
+                vals[i] = Math.Max(0.1f, HardwareMonitorService.Instance.GetCurrentValue(_series[i].SensorId));
                 total += vals[i];
             }
             if (total <= 0f) total = 1f;
@@ -1120,8 +1623,8 @@ namespace Master.Forms
             for (int i = 0; i < sCount; i++)
             {
                 float sweep = (vals[i] / total) * 360f;
-                Color c = _config.Series[i].GetColor();
-                using (var pen = new Pen(c, thickness))
+                Color c = _series[i].GetColor();
+                using (var pen = new Pen(ChartColor(c), thickness))
                 {
                     if (sweep > 0.5f)
                         g.DrawArc(pen, arcRect, curAngle, sweep - 1.5f);
@@ -1131,7 +1634,7 @@ namespace Master.Forms
 
             // Centro com resumo
             using var font = new Font("Segoe UI", 7.5f, FontStyle.Bold);
-            using var brush = new SolidBrush(Color.White);
+            using var brush = new SolidBrush(TextColor(HudColorRole.ChartValue, Color.White));
             string summary = $"{vals[0]:0.#}";
             SizeF sz = g.MeasureString(summary, font);
             g.DrawString(summary, font, brush, cx - sz.Width / 2f, cy - sz.Height / 2f);
@@ -1139,7 +1642,7 @@ namespace Master.Forms
 
         private void RenderCoxcombStyle(Graphics g, Rectangle plotArea)
         {
-            int sCount = _config.Series.Count;
+            int sCount = _series.Count;
             if (sCount == 0) return;
 
             float cx = plotArea.Left + plotArea.Width / 2f;
@@ -1150,7 +1653,7 @@ namespace Master.Forms
 
             for (int i = 0; i < sCount; i++)
             {
-                var sCfg = _config.Series[i];
+                var sCfg = _series[i];
                 float curVal = HardwareMonitorService.Instance.GetCurrentValue(sCfg.SensorId);
                 float max = sCfg.MaxValue > 0 ? sCfg.MaxValue : 100f;
                 float norm = Math.Clamp(curVal / max, 0.08f, 1f);
@@ -1160,11 +1663,11 @@ namespace Master.Forms
                 Color c = sCfg.GetColor();
                 RectangleF pieRect = new RectangleF(cx - r, cy - r, r * 2, r * 2);
 
-                using (var fillBrush = new SolidBrush(Color.FromArgb(opacity, c)))
+                using (var fillBrush = new SolidBrush(SeriesFill(sCfg, c, opacity)))
                 {
                     g.FillPie(fillBrush, pieRect.X, pieRect.Y, pieRect.Width, pieRect.Height, startAngle, sweepAngle - 1f);
                 }
-                using (var strokePen = new Pen(c, Math.Max(1f, _config.LineThickness * 0.8f)))
+                using (var strokePen = new Pen(ChartColor(c), Math.Max(1f, _config.LineThickness * 0.8f)))
                 {
                     g.DrawPie(strokePen, pieRect.X, pieRect.Y, pieRect.Width, pieRect.Height, startAngle, sweepAngle - 1f);
                 }
@@ -1173,7 +1676,7 @@ namespace Master.Forms
 
         private void RenderCircleProgressStyle(Graphics g, Rectangle plotArea)
         {
-            int sCount = _config.Series.Count;
+            int sCount = _series.Count;
             if (sCount == 0) return;
 
             float cx = plotArea.Left + plotArea.Width / 2f;
@@ -1193,13 +1696,13 @@ namespace Master.Forms
                 if (singleRing && sCount > 1)
                 {
                     float sum = 0f;
-                    for (int i = 0; i < sCount; i++) sum += HardwareMonitorService.Instance.GetCurrentValue(_config.Series[i].SensorId);
+                    for (int i = 0; i < sCount; i++) sum += HardwareMonitorService.Instance.GetCurrentValue(_series[i].SensorId);
                     curVal = sum / sCount;
-                    activeColor = _config.Series[0].GetColor();
+                    activeColor = _series[0].GetColor();
                 }
                 else
                 {
-                    var sCfg = _config.Series[0];
+                    var sCfg = _series[0];
                     curVal = HardwareMonitorService.Instance.GetCurrentValue(sCfg.SensorId);
                     float max = sCfg.MaxValue > 0 ? sCfg.MaxValue : 100f;
                     curVal = (curVal / max) * 100f;
@@ -1214,13 +1717,13 @@ namespace Master.Forms
                 RectangleF arcRect = new RectangleF(cx - maxR + thickness, cy - maxR + thickness, (maxR - thickness) * 2, (maxR - thickness) * 2);
 
                 // Trilho de fundo
-                using (var bgPen = new Pen(Color.FromArgb(40, 255, 255, 255), thickness))
+                using (var bgPen = new Pen(ChartColor(HudColorRole.ChartTrack, Color.FromArgb(40, 255, 255, 255)), thickness))
                 {
                     g.DrawArc(bgPen, arcRect, baseStart, cw ? maxSweep : -maxSweep);
                 }
 
                 // Arco de progresso ativo
-                using (var arcPen = new Pen(activeColor, thickness) { StartCap = LineCap.Round, EndCap = LineCap.Round })
+                using (var arcPen = new Pen(ChartColor(activeColor), thickness) { StartCap = LineCap.Round, EndCap = LineCap.Round })
                 {
                     if (Math.Abs(sweepAngle) > 0.1f)
                         g.DrawArc(arcPen, arcRect, baseStart, sweepAngle);
@@ -1230,7 +1733,7 @@ namespace Master.Forms
                 string txt = $"{(int)Math.Round(curVal)}%";
                 using var font = new Font("Segoe UI", Math.Max(7.5f, maxR * 0.38f), FontStyle.Bold);
                 SizeF sz = g.MeasureString(txt, font);
-                using var txtBrush = new SolidBrush(Color.White);
+                using var txtBrush = new SolidBrush(TextColor(HudColorRole.ChartValue, Color.White));
                 g.DrawString(txt, font, txtBrush, cx - sz.Width / 2f, cy - sz.Height / 2f);
             }
             else if (sCount <= 4)
@@ -1241,7 +1744,7 @@ namespace Master.Forms
 
                 for (int sIdx = 0; sIdx < sCount; sIdx++)
                 {
-                    var sCfg = _config.Series[sIdx];
+                    var sCfg = _series[sIdx];
                     float curVal = HardwareMonitorService.Instance.GetCurrentValue(sCfg.SensorId);
                     float max = sCfg.MaxValue > 0 ? sCfg.MaxValue : 100f;
                     float normalized = Math.Clamp(curVal / max, 0f, 1f);
@@ -1253,13 +1756,13 @@ namespace Master.Forms
 
                     RectangleF arcRect = new RectangleF(cx - r, cy - r, r * 2, r * 2);
 
-                    using (var bgPen = new Pen(Color.FromArgb(30, 255, 255, 255), ringThickness))
+                    using (var bgPen = new Pen(ChartColor(HudColorRole.ChartTrack, Color.FromArgb(30, 255, 255, 255)), ringThickness))
                     {
                         g.DrawArc(bgPen, arcRect, baseStart, cw ? maxSweep : -maxSweep);
                     }
 
                     Color color = sCfg.GetColor();
-                    using (var ringPen = new Pen(color, ringThickness) { StartCap = LineCap.Round, EndCap = LineCap.Round })
+                    using (var ringPen = new Pen(ChartColor(color), ringThickness) { StartCap = LineCap.Round, EndCap = LineCap.Round })
                     {
                         if (Math.Abs(sweep) > 0.1f)
                             g.DrawArc(ringPen, arcRect, baseStart, sweep);
@@ -1275,7 +1778,7 @@ namespace Master.Forms
 
                 for (int sIdx = 0; sIdx < sCount; sIdx++)
                 {
-                    var sCfg = _config.Series[sIdx];
+                    var sCfg = _series[sIdx];
                     float curVal = HardwareMonitorService.Instance.GetCurrentValue(sCfg.SensorId);
                     float max = sCfg.MaxValue > 0 ? sCfg.MaxValue : 100f;
                     float normalized = Math.Clamp(curVal / max, 0f, 1f);
@@ -1292,19 +1795,19 @@ namespace Master.Forms
 
                     float xBg = cx + (float)Math.Cos(angRad) * outerR;
                     float yBg = cy + (float)Math.Sin(angRad) * outerR;
-                    using (var bgPen = new Pen(Color.FromArgb(30, 255, 255, 255), Math.Max(1.5f, _config.LineThickness)))
+                    using (var bgPen = new Pen(ChartColor(HudColorRole.ChartTrack, Color.FromArgb(30, 255, 255, 255)), Math.Max(1.5f, _config.LineThickness)))
                     {
                         g.DrawLine(bgPen, x1, y1, xBg, yBg);
                     }
 
                     Color color = sCfg.GetColor();
-                    using (var linePen = new Pen(color, Math.Max(2f, _config.LineThickness)) { StartCap = LineCap.Round, EndCap = LineCap.Round })
+                    using (var linePen = new Pen(ChartColor(color), Math.Max(2f, _config.LineThickness)) { StartCap = LineCap.Round, EndCap = LineCap.Round })
                     {
                         g.DrawLine(linePen, x1, y1, x2, y2);
                     }
                 }
 
-                using (var centerPen = new Pen(Color.FromArgb(50, 255, 255, 255), 1f))
+                using (var centerPen = new Pen(ChartColor(HudColorRole.ChartGrid, Color.FromArgb(50, 255, 255, 255)), 1f))
                 {
                     g.DrawEllipse(centerPen, cx - innerR, cy - innerR, innerR * 2, innerR * 2);
                 }
@@ -1313,7 +1816,7 @@ namespace Master.Forms
 
         private void RenderLinearProgressStyle(Graphics g, Rectangle plotArea)
         {
-            int sCount = _config.Series.Count;
+            int sCount = _series.Count;
             if (sCount == 0) return;
 
             bool isStacked = _config.BarLayoutMode == 2 && sCount > 1;
@@ -1325,7 +1828,9 @@ namespace Master.Forms
                 float[] vals = new float[sCount];
                 for (int i = 0; i < sCount; i++)
                 {
-                    vals[i] = Math.Max(0f, HardwareMonitorService.Instance.GetCurrentValue(_config.Series[i].SensorId));
+                    var series = _series[i];
+                    vals[i] = Math.Max(0f, HardwareMonitorService.Instance.GetCurrentValue(series.SensorId))
+                        / (series.MaxValue > 0 ? series.MaxValue : 100f);
                     total += vals[i];
                 }
                 if (total <= 0f) total = 1f;
@@ -1335,7 +1840,7 @@ namespace Master.Forms
                 float curX = plotArea.Left;
                 float totalW = plotArea.Width;
 
-                using (var bgBrush = new SolidBrush(Color.FromArgb(35, 255, 255, 255)))
+                using (var bgBrush = new SolidBrush(ChartColor(HudColorRole.ChartTrack, Color.FromArgb(35, 255, 255, 255))))
                 {
                     if (_config.BarRoundedCorners)
                         FillRoundedRect(g, bgBrush, plotArea.Left, barY, totalW, stackedBarH, 4f);
@@ -1348,8 +1853,8 @@ namespace Master.Forms
                     float segW = (vals[i] / total) * totalW;
                     if (segW > 1f)
                     {
-                        Color c = _config.Series[i].GetColor();
-                        using var brush = new SolidBrush(Color.FromArgb(220, c));
+                        Color c = _series[i].GetColor();
+                        using var brush = new SolidBrush(SeriesFill(_series[i], c, 220));
                         g.FillRectangle(brush, curX, barY, segW, stackedBarH);
                         curX += segW;
                     }
@@ -1364,31 +1869,32 @@ namespace Master.Forms
             for (int i = 0; i < count; i++)
             {
                 float curVal;
-                Color sColor;
+                float normalized;
+                var series = _series[isAverageOnly ? 0 : i];
+                Color sColor = series.GetColor();
                 string labelText;
 
                 if (isAverageOnly)
                 {
                     float sum = 0f;
-                    for (int s = 0; s < sCount; s++) sum += HardwareMonitorService.Instance.GetCurrentValue(_config.Series[s].SensorId);
-                    curVal = sum / sCount;
-                    sColor = _config.Series[0].GetColor();
+                    foreach (var sample in _series)
+                        sum += HardwareMonitorService.Instance.GetCurrentValue(sample.SensorId) / (sample.MaxValue > 0 ? sample.MaxValue : 100f);
+                    normalized = Math.Clamp(sum / sCount, 0f, 1f);
+                    curVal = normalized * 100f;
                     labelText = $"Média: {curVal:0.#}%";
                 }
                 else
                 {
-                    var sCfg = _config.Series[i];
-                    curVal = HardwareMonitorService.Instance.GetCurrentValue(sCfg.SensorId);
-                    sColor = sCfg.GetColor();
-                    string cName = GetCompactSeriesLabel(sCfg.Label, sCfg.SensorId);
-                    labelText = $"{cName}: {curVal:0.#}%";
+                    curVal = HardwareMonitorService.Instance.GetCurrentValue(series.SensorId);
+                    normalized = Math.Clamp(curVal / (series.MaxValue > 0 ? series.MaxValue : 100f), 0f, 1f);
+                    var (label, value) = GetLegendParts(series);
+                    labelText = label + value;
                 }
 
-                float normalized = Math.Clamp(curVal / 100f, 0f, 1f);
                 float y = plotArea.Top + (i * rowH) + (rowH - barH) / 2f;
                 float w = plotArea.Width;
 
-                using (var bgBrush = new SolidBrush(Color.FromArgb(30, 255, 255, 255)))
+                using (var bgBrush = new SolidBrush(ChartColor(HudColorRole.ChartTrack, Color.FromArgb(30, 255, 255, 255))))
                 {
                     if (_config.BarRoundedCorners)
                         FillRoundedRect(g, bgBrush, plotArea.Left, y, w, barH, 4f);
@@ -1400,8 +1906,8 @@ namespace Master.Forms
                 if (fillW > 2f)
                 {
                     RectangleF fillRect = new RectangleF(plotArea.Left, y, fillW, barH);
-                    Color col1 = Color.FromArgb(235, sColor);
-                    Color col2 = Color.FromArgb(170, sColor);
+                    Color col1 = SeriesFill(series, sColor, 235);
+                    Color col2 = SeriesFill(series, sColor, 170);
                     using var gradBrush = new LinearGradientBrush(fillRect, col1, col2, LinearGradientMode.Horizontal);
                     if (_config.BarRoundedCorners)
                         FillRoundedRect(g, gradBrush, plotArea.Left, y, fillW, barH, 4f);
@@ -1411,7 +1917,7 @@ namespace Master.Forms
 
                 if (_config.BarShowMarkers)
                 {
-                    using var markPen = new Pen(Color.FromArgb(60, 255, 255, 255), 1f) { DashStyle = DashStyle.Dot };
+                    using var markPen = new Pen(ChartColor(HudColorRole.ChartGrid, Color.FromArgb(60, 255, 255, 255)), 1f) { DashStyle = DashStyle.Dot };
                     g.DrawLine(markPen, plotArea.Left + w * 0.25f, y, plotArea.Left + w * 0.25f, y + barH);
                     g.DrawLine(markPen, plotArea.Left + w * 0.50f, y, plotArea.Left + w * 0.50f, y + barH);
                     g.DrawLine(markPen, plotArea.Left + w * 0.75f, y, plotArea.Left + w * 0.75f, y + barH);
@@ -1420,7 +1926,7 @@ namespace Master.Forms
                 if (_config.BarShowInnerValues && barH >= 11f)
                 {
                     using var valFont = new Font("Segoe UI", Math.Clamp(barH * 0.55f, 6.5f, 8.5f), FontStyle.Bold);
-                    using var valBrush = new SolidBrush(Color.White);
+                    using var valBrush = new SolidBrush(TextColor(HudColorRole.ChartValue, Color.White));
                     g.DrawString(labelText, valFont, valBrush, plotArea.Left + 6, y + (barH - valFont.Height) / 2f);
                 }
             }
@@ -1428,7 +1934,7 @@ namespace Master.Forms
 
         private void RenderVerticalProgressStyle(Graphics g, Rectangle plotArea)
         {
-            int sCount = _config.Series.Count;
+            int sCount = _series.Count;
             if (sCount == 0) return;
 
             float slotW = (float)plotArea.Width / sCount;
@@ -1437,7 +1943,7 @@ namespace Master.Forms
 
             for (int sIdx = 0; sIdx < sCount; sIdx++)
             {
-                var sCfg = _config.Series[sIdx];
+                var sCfg = _series[sIdx];
                 float curVal = HardwareMonitorService.Instance.GetCurrentValue(sCfg.SensorId);
                 float max = sCfg.MaxValue > 0 ? sCfg.MaxValue : 100f;
                 float norm = Math.Clamp(curVal / max, 0f, 1f);
@@ -1452,7 +1958,7 @@ namespace Master.Forms
                     {
                         float by = plotArea.Bottom - ((b + 1) * (blockH + 2f));
                         bool active = b < activeCount;
-                        using var brush = new SolidBrush(active ? Color.FromArgb(230, sColor) : Color.FromArgb(25, 255, 255, 255));
+                        using var brush = new SolidBrush(active ? SeriesFill(sCfg, sColor, 230) : ChartColor(HudColorRole.ChartTrack, Color.FromArgb(25, 255, 255, 255)));
                         g.FillRectangle(brush, x, by, colW, blockH);
                     }
                 }
@@ -1461,7 +1967,7 @@ namespace Master.Forms
                     float colH = norm * (plotArea.Height - 4);
                     float cy = plotArea.Bottom - colH;
 
-                    using (var bgBrush = new SolidBrush(Color.FromArgb(25, 255, 255, 255)))
+                    using (var bgBrush = new SolidBrush(ChartColor(HudColorRole.ChartTrack, Color.FromArgb(25, 255, 255, 255))))
                     {
                         g.FillRectangle(bgBrush, x, plotArea.Top, colW, plotArea.Height);
                     }
@@ -1469,8 +1975,8 @@ namespace Master.Forms
                     if (colH > 2f)
                     {
                         RectangleF colRect = new RectangleF(x, cy, colW, colH);
-                        Color c1 = Color.FromArgb(240, sColor);
-                        Color c2 = Color.FromArgb(160, sColor);
+                        Color c1 = SeriesFill(sCfg, sColor, 240);
+                        Color c2 = SeriesFill(sCfg, sColor, 160);
                         using var colBrush = new LinearGradientBrush(colRect, c1, c2, LinearGradientMode.Vertical);
                         if (_config.BarRoundedCorners)
                             FillRoundedRect(g, colBrush, x, cy, colW, colH, 3f);
@@ -1482,7 +1988,7 @@ namespace Master.Forms
                 if (_config.BarShowPeakHold)
                 {
                     float peakY = plotArea.Bottom - (norm * (plotArea.Height - 6)) - 3f;
-                    using var peakPen = new Pen(Color.White, 1.5f);
+                    using var peakPen = new Pen(ChartColor(HudColorRole.ChartPeak, Color.White), 1.5f);
                     g.DrawLine(peakPen, x - 1, peakY, x + colW + 1, peakY);
                 }
             }
@@ -1490,10 +1996,10 @@ namespace Master.Forms
 
         private void RenderArcGauge240Style(Graphics g, Rectangle plotArea)
         {
-            int sCount = _config.Series.Count;
+            int sCount = _series.Count;
             if (sCount == 0) return;
 
-            var sCfg = _config.Series[0];
+            var sCfg = _series[0];
             float curVal = HardwareMonitorService.Instance.GetCurrentValue(sCfg.SensorId);
             float max = sCfg.MaxValue > 0 ? sCfg.MaxValue : 100f;
             float norm = Math.Clamp(curVal / max, 0f, 1f);
@@ -1507,7 +2013,7 @@ namespace Master.Forms
             float startAngle = 150f;
             float totalSweep = 240f;
 
-            using (var bgPen = new Pen(Color.FromArgb(35, 255, 255, 255), thickness) { StartCap = LineCap.Round, EndCap = LineCap.Round })
+            using (var bgPen = new Pen(ChartColor(HudColorRole.ChartTrack, Color.FromArgb(35, 255, 255, 255)), thickness) { StartCap = LineCap.Round, EndCap = LineCap.Round })
             {
                 g.DrawArc(bgPen, arcRect, startAngle, totalSweep);
             }
@@ -1516,13 +2022,13 @@ namespace Master.Forms
             float activeSweep = totalSweep * norm;
             if (activeSweep > 0.5f)
             {
-                using var progPen = new Pen(sColor, thickness) { StartCap = LineCap.Round, EndCap = LineCap.Round };
+                using var progPen = new Pen(ChartColor(sColor), thickness) { StartCap = LineCap.Round, EndCap = LineCap.Round };
                 g.DrawArc(progPen, arcRect, startAngle, activeSweep);
             }
 
             if (_config.GaugeShowTicks)
             {
-                using var tickPen = new Pen(Color.FromArgb(160, 200, 220, 240), 1f);
+                using var tickPen = new Pen(ChartColor(HudColorRole.ChartGrid, Color.FromArgb(160, 200, 220, 240)), 1f);
                 for (int t = 0; t <= 4; t++)
                 {
                     float tAngle = (startAngle + t * (totalSweep / 4f)) * (float)Math.PI / 180f;
@@ -1539,15 +2045,15 @@ namespace Master.Forms
                 float needleAngle = (startAngle + activeSweep) * (float)Math.PI / 180f;
                 float nx = cx + (float)Math.Cos(needleAngle) * (R - thickness / 2f);
                 float ny = cy + (float)Math.Sin(needleAngle) * (R - thickness / 2f);
-                using var needlePen = new Pen(Color.White, 2f);
+                using var needlePen = new Pen(ChartColor(HudColorRole.ChartNeedle, Color.White), 2f);
                 g.DrawLine(needlePen, cx, cy, nx, ny);
 
-                using var hubBrush = new SolidBrush(sColor);
+                using var hubBrush = new SolidBrush(ChartColor(HudColorRole.ChartMarker, sColor));
                 g.FillEllipse(hubBrush, cx - 3.5f, cy - 3.5f, 7f, 7f);
             }
 
             using var font = new Font("Segoe UI", Math.Max(8f, R * 0.42f), FontStyle.Bold);
-            using var brush = new SolidBrush(Color.White);
+            using var brush = new SolidBrush(TextColor(HudColorRole.ChartValue, Color.White));
             string txt = $"{curVal:0.#}%";
             SizeF sz = g.MeasureString(txt, font);
             g.DrawString(txt, font, brush, cx - sz.Width / 2f, cy - sz.Height / 2f);
@@ -1555,10 +2061,10 @@ namespace Master.Forms
 
         private void RenderFullCircularGaugeStyle(Graphics g, Rectangle plotArea)
         {
-            int sCount = _config.Series.Count;
+            int sCount = _series.Count;
             if (sCount == 0) return;
 
-            var sCfg = _config.Series[0];
+            var sCfg = _series[0];
             float curVal = HardwareMonitorService.Instance.GetCurrentValue(sCfg.SensorId);
             float max = sCfg.MaxValue > 0 ? sCfg.MaxValue : 100f;
             float norm = Math.Clamp(curVal / max, 0f, 1f);
@@ -1572,12 +2078,12 @@ namespace Master.Forms
             float startAngle = 135f;
             float totalSweep = 270f;
 
-            using (var dialPen = new Pen(Color.FromArgb(40, 255, 255, 255), 1f))
+            using (var dialPen = new Pen(ChartColor(HudColorRole.ChartOutline, Color.FromArgb(40, 255, 255, 255)), 1f))
             {
                 g.DrawEllipse(dialPen, arcRect);
             }
 
-            using (var bgPen = new Pen(Color.FromArgb(30, 255, 255, 255), thickness) { StartCap = LineCap.Round, EndCap = LineCap.Round })
+            using (var bgPen = new Pen(ChartColor(HudColorRole.ChartTrack, Color.FromArgb(30, 255, 255, 255)), thickness) { StartCap = LineCap.Round, EndCap = LineCap.Round })
             {
                 g.DrawArc(bgPen, arcRect, startAngle, totalSweep);
             }
@@ -1586,7 +2092,7 @@ namespace Master.Forms
             float activeSweep = totalSweep * norm;
             if (activeSweep > 0.5f)
             {
-                using var progPen = new Pen(sColor, thickness) { StartCap = LineCap.Round, EndCap = LineCap.Round };
+                using var progPen = new Pen(ChartColor(sColor), thickness) { StartCap = LineCap.Round, EndCap = LineCap.Round };
                 g.DrawArc(progPen, arcRect, startAngle, activeSweep);
             }
 
@@ -1595,17 +2101,17 @@ namespace Master.Forms
                 float needleAngle = (startAngle + activeSweep) * (float)Math.PI / 180f;
                 float nx = cx + (float)Math.Cos(needleAngle) * (R - 4f);
                 float ny = cy + (float)Math.Sin(needleAngle) * (R - 4f);
-                using var needlePen = new Pen(Color.FromArgb(240, 240, 240), 1.6f);
+                using var needlePen = new Pen(ChartColor(HudColorRole.ChartNeedle, Color.FromArgb(240, 240, 240)), 1.6f);
                 g.DrawLine(needlePen, cx, cy, nx, ny);
 
-                using var hubBrush = new SolidBrush(Color.White);
-                using var hubInner = new SolidBrush(sColor);
+                using var hubBrush = new SolidBrush(ChartColor(HudColorRole.ChartMarker, Color.White));
+                using var hubInner = new SolidBrush(ChartColor(HudColorRole.ChartMarker, sColor));
                 g.FillEllipse(hubBrush, cx - 4, cy - 4, 8, 8);
                 g.FillEllipse(hubInner, cx - 2, cy - 2, 4, 4);
             }
 
             using var font = new Font("Segoe UI", Math.Max(7.5f, R * 0.35f), FontStyle.Bold);
-            using var brush = new SolidBrush(Color.White);
+            using var brush = new SolidBrush(TextColor(HudColorRole.ChartValue, Color.White));
             string txt = $"{curVal:0.#}%";
             SizeF sz = g.MeasureString(txt, font);
             g.DrawString(txt, font, brush, cx - sz.Width / 2f, cy + R * 0.28f);
@@ -1613,7 +2119,7 @@ namespace Master.Forms
 
         private void RenderLollipopStyle(Graphics g, Rectangle plotArea)
         {
-            int sCount = _config.Series.Count;
+            int sCount = _series.Count;
             if (sCount == 0) return;
 
             bool isHorizontal = _config.LollipopOrientation == 1;
@@ -1624,7 +2130,7 @@ namespace Master.Forms
                 float slotH = (float)plotArea.Height / sCount;
                 for (int i = 0; i < sCount; i++)
                 {
-                    var sCfg = _config.Series[i];
+                    var sCfg = _series[i];
                     float curVal = HardwareMonitorService.Instance.GetCurrentValue(sCfg.SensorId);
                     float max = sCfg.MaxValue > 0 ? sCfg.MaxValue : 100f;
                     float norm = Math.Clamp(curVal / max, 0f, 1f);
@@ -1633,18 +2139,18 @@ namespace Master.Forms
                     float y = plotArea.Top + (i * slotH) + (slotH / 2f);
                     float x = plotArea.Left + norm * (plotArea.Width - markerSize - 2);
 
-                    using (var stemPen = new Pen(Color.FromArgb(180, sColor), Math.Max(1.2f, _config.LineThickness)))
+                    using (var stemPen = new Pen(ChartColor(Color.FromArgb(180, sColor)), Math.Max(1.2f, _config.LineThickness)))
                     {
                         g.DrawLine(stemPen, plotArea.Left, y, x, y);
                     }
 
                     if (_config.LollipopGlowingMarker)
                     {
-                        using var glowBrush = new SolidBrush(Color.FromArgb(60, sColor));
+                        using var glowBrush = new SolidBrush(ChartColor(Color.FromArgb(60, sColor)));
                         g.FillEllipse(glowBrush, x - markerSize * 0.8f, y - markerSize * 0.8f, markerSize * 1.6f, markerSize * 1.6f);
                     }
-                    using (var discBrush = new SolidBrush(sColor))
-                    using (var discCenter = new SolidBrush(Color.White))
+                    using (var discBrush = new SolidBrush(ChartColor(sColor)))
+                    using (var discCenter = new SolidBrush(ChartColor(HudColorRole.ChartMarker, Color.White)))
                     {
                         g.FillEllipse(discBrush, x - markerSize / 2f, y - markerSize / 2f, markerSize, markerSize);
                         g.FillEllipse(discCenter, x - markerSize / 4f, y - markerSize / 4f, markerSize / 2f, markerSize / 2f);
@@ -1656,7 +2162,7 @@ namespace Master.Forms
                 float slotW = (float)plotArea.Width / sCount;
                 for (int i = 0; i < sCount; i++)
                 {
-                    var sCfg = _config.Series[i];
+                    var sCfg = _series[i];
                     float curVal = HardwareMonitorService.Instance.GetCurrentValue(sCfg.SensorId);
                     float max = sCfg.MaxValue > 0 ? sCfg.MaxValue : 100f;
                     float norm = Math.Clamp(curVal / max, 0f, 1f);
@@ -1665,18 +2171,18 @@ namespace Master.Forms
                     float x = plotArea.Left + (i * slotW) + (slotW / 2f);
                     float y = plotArea.Bottom - norm * (plotArea.Height - markerSize - 2);
 
-                    using (var stemPen = new Pen(Color.FromArgb(180, sColor), Math.Max(1.2f, _config.LineThickness)))
+                    using (var stemPen = new Pen(ChartColor(Color.FromArgb(180, sColor)), Math.Max(1.2f, _config.LineThickness)))
                     {
                         g.DrawLine(stemPen, x, plotArea.Bottom, x, y);
                     }
 
                     if (_config.LollipopGlowingMarker)
                     {
-                        using var glowBrush = new SolidBrush(Color.FromArgb(60, sColor));
+                        using var glowBrush = new SolidBrush(ChartColor(Color.FromArgb(60, sColor)));
                         g.FillEllipse(glowBrush, x - markerSize * 0.8f, y - markerSize * 0.8f, markerSize * 1.6f, markerSize * 1.6f);
                     }
-                    using (var discBrush = new SolidBrush(sColor))
-                    using (var discCenter = new SolidBrush(Color.White))
+                    using (var discBrush = new SolidBrush(ChartColor(sColor)))
+                    using (var discCenter = new SolidBrush(ChartColor(HudColorRole.ChartMarker, Color.White)))
                     {
                         g.FillEllipse(discBrush, x - markerSize / 2f, y - markerSize / 2f, markerSize, markerSize);
                         g.FillEllipse(discCenter, x - markerSize / 4f, y - markerSize / 4f, markerSize / 2f, markerSize / 2f);
@@ -1687,7 +2193,7 @@ namespace Master.Forms
 
         private void RenderPieChartStyle(Graphics g, Rectangle plotArea)
         {
-            int sCount = _config.Series.Count;
+            int sCount = _series.Count;
             if (sCount == 0) return;
 
             float cx = plotArea.Left + plotArea.Width / 2f;
@@ -1699,7 +2205,7 @@ namespace Master.Forms
             float[] vals = new float[sCount];
             for (int i = 0; i < sCount; i++)
             {
-                vals[i] = Math.Max(0.1f, HardwareMonitorService.Instance.GetCurrentValue(_config.Series[i].SensorId));
+                vals[i] = Math.Max(0.1f, HardwareMonitorService.Instance.GetCurrentValue(_series[i].SensorId));
                 total += vals[i];
             }
             if (total <= 0f) total = 1f;
@@ -1708,9 +2214,9 @@ namespace Master.Forms
             for (int i = 0; i < sCount; i++)
             {
                 float sweep = (vals[i] / total) * 360f;
-                Color c = _config.Series[i].GetColor();
-                using (var fillBrush = new SolidBrush(Color.FromArgb(200, c)))
-                using (var borderPen = new Pen(Color.FromArgb(40, 40, 40), 1.5f))
+                Color c = _series[i].GetColor();
+                using (var fillBrush = new SolidBrush(SeriesFill(_series[i], c, 200)))
+                using (var borderPen = new Pen(ChartColor(HudColorRole.ChartOutline, Color.FromArgb(40, 40, 40)), 1.5f))
                 {
                     if (sweep > 0.5f)
                     {
@@ -1724,27 +2230,27 @@ namespace Master.Forms
             if (_config.DonutHoleFraction > 0.05f)
             {
                 float holeR = R * Math.Clamp(_config.DonutHoleFraction, 0.1f, 0.85f);
-                using var holeBrush = new SolidBrush(Color.FromArgb(18, 18, 22));
+                using var holeBrush = new SolidBrush(ChartColor(HudColorRole.ChartCenter, Color.FromArgb(18, 18, 22)));
                 g.FillEllipse(holeBrush, cx - holeR, cy - holeR, holeR * 2, holeR * 2);
             }
         }
 
         private void RenderWaveformStyle(Graphics g, Rectangle plotArea, int historyCount, float xStep)
         {
-            int sCount = _config.Series.Count;
+            int sCount = _series.Count;
             if (sCount == 0) return;
 
             float midY = plotArea.Top + plotArea.Height / 2f;
             float maxAmp = (plotArea.Height / 2f) - 4f;
 
-            using (var centerPen = new Pen(Color.FromArgb(30, 255, 255, 255), 1f) { DashStyle = DashStyle.Dot })
+            using (var centerPen = new Pen(ChartColor(HudColorRole.ChartGrid, Color.FromArgb(30, 255, 255, 255)), 1f) { DashStyle = DashStyle.Dot })
             {
                 g.DrawLine(centerPen, plotArea.Left, midY, plotArea.Right, midY);
             }
 
             for (int sIdx = 0; sIdx < sCount; sIdx++)
             {
-                var sCfg = _config.Series[sIdx];
+                var sCfg = _series[sIdx];
                 float[] history = HardwareMonitorService.Instance.GetHistory(sCfg.SensorId, historyCount);
                 if (history.Length < 2) continue;
 
@@ -1755,8 +2261,7 @@ namespace Master.Forms
                 for (int i = 0; i < history.Length; i++)
                 {
                     int pointIndex = _config.IsReversed ? (history.Length - 1 - i) : i;
-                    float val = Math.Clamp(history[pointIndex], 0f, 100f);
-                    float norm = val / 100f;
+                    float norm = Math.Clamp(history[pointIndex] / (sCfg.MaxValue > 0 ? sCfg.MaxValue : 100f), 0f, 1f);
                     float amp = norm * maxAmp;
                     float px = plotArea.Left + (i * xStep);
                     topPoints[i] = new PointF(px, midY - amp);
@@ -1772,17 +2277,18 @@ namespace Master.Forms
                     }
                     wavePath.CloseFigure();
 
-                    using var fillBrush = new SolidBrush(Color.FromArgb(Math.Clamp((int)_config.AreaOpacity, 20, 160), baseColor));
+                    using var fillBrush = new SolidBrush(SeriesFill(sCfg, baseColor, Math.Clamp((int)_config.AreaOpacity, 20, 160)));
                     g.FillPath(fillBrush, wavePath);
                 }
 
-                using (var pen = new Pen(baseColor, Math.Max(1.2f, _config.LineThickness)))
+                using (var pen = new Pen(ChartColor(baseColor), Math.Max(1.2f, _config.LineThickness)))
                 {
                     g.DrawCurve(pen, topPoints, 0.3f);
                     g.DrawCurve(pen, botPoints, 0.3f);
                 }
             }
         }
+
 
         private static void FillRoundedRect(Graphics g, Brush brush, float x, float y, float w, float h, float r)
         {
@@ -1838,24 +2344,57 @@ namespace Master.Forms
             return string.IsNullOrWhiteSpace(clean) ? rawLabel : clean;
         }
 
-        private string BuildSeriesItemText(HudSeriesConfig sCfg)
+        private (string Label, string Value) GetLegendParts(HudSeriesConfig series)
         {
-            float curVal = HardwareMonitorService.Instance.GetCurrentValue(sCfg.SensorId);
-            string text = "";
-            if (_config.ShowLabels)
+            bool showValue = _config.ShowValues && series.ShowValue;
+            string label = _config.ShowLabels && series.ShowLabel ? GetCompactSeriesLabel(series.Label, series.SensorId) : "";
+            if (label.Length > 0 && showValue)
+                label += label.EndsWith(':') ? " " : ": ";
+            if (!showValue) return (label, "");
+
+            string id = series.SensorId;
+            if (LiveHardwareSensors.Handles(id)) return (label, LiveHardwareSensors.GetText(id));
+            var monitor = HardwareMonitorService.Instance;
+            if (monitor.TryGetCurrentValue(id, out float value))
             {
-                text += GetCompactSeriesLabel(sCfg.Label, sCfg.SensorId);
+                var unit = monitor.RegisteredSensors.FirstOrDefault(sensor => sensor.Id == id)?.Unit;
+                if (unit is "KB/s" or "MB/s") return (label, FormatByteRate(value));
+                return (label, $"{value:0.#}{(unit == "%" ? "%" : string.IsNullOrEmpty(unit) ? "" : " " + unit)}");
             }
-            if (_config.ShowLabels && _config.ShowValues)
+            string text = SystemInfoService.GetHardwareStringValue(id, series);
+            return (label, string.IsNullOrEmpty(text) ? "Indisponível" : text);
+        }
+
+        private static string FormatByteRate(float value) => value switch
+        {
+            >= 1024 * 1024 => $"{value / (1024 * 1024):0.1} MB/s",
+            >= 1024 => $"{value / 1024:0.1} KB/s",
+            _ => $"{value:0.#} B/s"
+        };
+
+        private string BuildSeriesItemText(HudSeriesConfig series)
+        {
+            var (label, value) = GetLegendParts(series);
+            return label + value;
+        }
+
+        private void DrawSeriesLegendText(Graphics g, Font font, HudSeriesConfig series, float x, float y)
+        {
+            var (label, value) = GetLegendParts(series);
+            using var format = (StringFormat)StringFormat.GenericTypographic.Clone();
+            format.FormatFlags |= StringFormatFlags.MeasureTrailingSpaces;
+            using var labelBrush = new SolidBrush(ApplyTextGlow(HudWidgetConfig.ReadColor(series.LabelColorHex,
+                _config.GetElementColor(HudColorRole.LegendLabel, _config.GetTitleColor()))));
+            using var valueBrush = new SolidBrush(ApplyTextGlow(HudWidgetConfig.ReadColor(series.ValueColorHex,
+                _config.GetElementColor(HudColorRole.LegendValue, _config.GetTitleColor()))));
+
+            if (label.Length > 0)
             {
-                text += text.EndsWith(":") ? " " : ": ";
+                g.DrawString(label, font, labelBrush, x, y, format);
+                x += g.MeasureString(label, font, int.MaxValue, format).Width;
             }
-            if (_config.ShowValues)
-            {
-                text += $"{curVal:0.#}";
-                if (sCfg.MaxValue == 100f) text += "%";
-            }
-            return text;
+            if (value.Length > 0)
+                g.DrawString(value, font, valueBrush, x, y, format);
         }
 
         private int MeasureHorizontalLines(Graphics g, Font font, int maxW)
@@ -1866,9 +2405,9 @@ namespace Master.Forms
             {
                 curX += (int)g.MeasureString(_config.Title, font).Width + 8;
             }
-            for (int i = 0; i < _config.Series.Count; i++)
+            for (int i = 0; i < _series.Count; i++)
             {
-                string txt = BuildSeriesItemText(_config.Series[i]);
+                string txt = BuildSeriesItemText(_series[i]);
                 int itemW = (int)g.MeasureString(txt, font).Width + (_config.ShowLegendBoxes ? 10 : 0) + 6;
                 if (curX + itemW > maxW - 4 && curX > 4)
                 {
@@ -1909,9 +2448,9 @@ namespace Master.Forms
                 if (hasTitleInLegend)
                     maxW = Math.Max(maxW, (int)g.MeasureString(_config.Title, font).Width);
 
-                for (int i = 0; i < _config.Series.Count; i++)
+                for (int i = 0; i < _series.Count; i++)
                 {
-                    string txt = BuildSeriesItemText(_config.Series[i]);
+                    string txt = BuildSeriesItemText(_series[i]);
                     int itemW = (int)g.MeasureString(txt, font).Width + (_config.ShowLegendBoxes ? 12 : 2);
                     if (itemW > maxW) maxW = itemW;
                 }
@@ -1926,9 +2465,9 @@ namespace Master.Forms
                 if (hasTitleInLegend)
                     maxW = Math.Max(maxW, (int)g.MeasureString(_config.Title, font).Width);
 
-                for (int i = 0; i < _config.Series.Count; i++)
+                for (int i = 0; i < _series.Count; i++)
                 {
-                    string txt = BuildSeriesItemText(_config.Series[i]);
+                    string txt = BuildSeriesItemText(_series[i]);
                     int itemW = (int)g.MeasureString(txt, font).Width + (_config.ShowLegendBoxes ? 12 : 2);
                     if (itemW > maxW) maxW = itemW;
                 }
@@ -2019,7 +2558,7 @@ namespace Master.Forms
                     }
                 }
 
-                int sCount = _config.Series.Count;
+                int sCount = _series.Count;
                 if (sCount > 0)
                 {
                     // Distribuição vertical uniforme / justificada do topo à base da moldura
@@ -2032,12 +2571,12 @@ namespace Master.Forms
                         float itemY = sCount > 1 ? (curY + (sIdx * step)) : curY;
                         if (itemY + 12 > legendArea.Bottom) break;
 
-                        var sCfg = _config.Series[sIdx];
+                        var sCfg = _series[sIdx];
                         int textX = legendArea.Left;
 
                         if (_config.ShowLegendBoxes)
                         {
-                            using var badgeBrush = new SolidBrush(sCfg.GetColor());
+                            using var badgeBrush = new SolidBrush(TextColor(HudColorRole.LegendMarker, sCfg.GetColor()));
                             g.FillRectangle(badgeBrush, legendArea.Left + 2, (int)itemY + 3, 6, 6);
                             textX += 12;
                         }
@@ -2045,7 +2584,7 @@ namespace Master.Forms
                         string text = BuildSeriesItemText(sCfg);
                         if (!string.IsNullOrEmpty(text))
                         {
-                            g.DrawString(text, font, textBrush, textX, (int)itemY);
+                            DrawSeriesLegendText(g, font, sCfg, textX, (int)itemY);
                         }
                     }
                 }
@@ -2062,9 +2601,9 @@ namespace Master.Forms
                     curX += (int)g.MeasureString(_config.Title, font).Width + 8;
                 }
 
-                for (int sIdx = 0; sIdx < _config.Series.Count; sIdx++)
+                for (int sIdx = 0; sIdx < _series.Count; sIdx++)
                 {
-                    var sCfg = _config.Series[sIdx];
+                    var sCfg = _series[sIdx];
                     string text = BuildSeriesItemText(sCfg);
                     int textW = (int)g.MeasureString(text, font).Width;
                     int itemW = textW + (_config.ShowLegendBoxes ? 10 : 0) + 6;
@@ -2078,14 +2617,14 @@ namespace Master.Forms
 
                     if (_config.ShowLegendBoxes)
                     {
-                        using var badgeBrush = new SolidBrush(sCfg.GetColor());
+                        using var badgeBrush = new SolidBrush(TextColor(HudColorRole.LegendMarker, sCfg.GetColor()));
                         g.FillRectangle(badgeBrush, curX, curY + 4, 6, 6);
                         curX += 8;
                     }
 
                     if (!string.IsNullOrEmpty(text))
                     {
-                        g.DrawString(text, font, textBrush, curX, curY);
+                        DrawSeriesLegendText(g, font, sCfg, curX, curY);
                         curX += textW + 6;
                     }
                 }
@@ -2094,6 +2633,8 @@ namespace Master.Forms
 
         private int HitTestBorder(Point pt)
         {
+            if (_config.IsFrozen) return 0;
+            if (_resizeGripBounds.Contains(pt)) return 3;
             int w = this.ClientSize.Width;
             int h = this.ClientSize.Height;
             const int grip = 10;
@@ -2109,8 +2650,8 @@ namespace Master.Forms
 
         public void SetWidgetSize(int newW, int newH)
         {
-            newW = Math.Max(120, newW);
-            newH = Math.Max(40, newH);
+            newW = Math.Max(IsAudioWave ? AudioWaveMinimumWidth : IsMediaPlayer ? MediaMinimumWidth : 120, newW);
+            newH = Math.Max(IsAudioWave ? AudioWaveMinimumHeight : IsMediaPlayer ? MediaMinimumHeight : 40, newH);
             this.Size = new Size(newW, newH);
             _config.Width = newW;
             _config.Height = newH;
@@ -2125,7 +2666,7 @@ namespace Master.Forms
 
         public void AutoFitSize()
         {
-            int sCount = _config.Series.Count;
+            int sCount = _config.GetVisibleSeries().Count;
             int optimalW;
             int optimalH;
 
@@ -2134,7 +2675,23 @@ namespace Master.Forms
                 optimalW = 280;
                 optimalH = Math.Max(100, 42 + sCount * (int)(_config.TextFontSize * 1.8f + _config.TextLineSpacing));
             }
-            else if (_config.GraphStyle is HudGraphStyle.RadarSpider or HudGraphStyle.CircleProgress or HudGraphStyle.DonutChart or HudGraphStyle.PieChart)
+            else if (_config.GraphStyle == HudGraphStyle.DecorativePanel)
+            {
+                optimalW = 300;
+                optimalH = 160;
+            }
+            else if (IsMediaPlayer)
+            {
+                optimalW = 330;
+                optimalH = 100;
+            }
+            else if (IsAudioWave)
+            {
+                optimalW = 420;
+                optimalH = 78;
+            }
+            else if (_config.GraphStyle is HudGraphStyle.RadarSpider or HudGraphStyle.CircleProgress or
+                HudGraphStyle.DonutChart or HudGraphStyle.PieChart or HudGraphStyle.DateTimeAnalog)
             {
                 optimalW = 240;
                 optimalH = 240;
@@ -2150,7 +2707,7 @@ namespace Master.Forms
 
         private void OnWidgetMouseDown(object? sender, MouseEventArgs e)
         {
-            if (_config.IsFrozen) return;
+            if (IsTerminalChrome(e.Location) || StartTerminalScroll(e) || _config.IsFrozen) return;
 
             if (e.Button == MouseButtons.Left)
             {
@@ -2170,7 +2727,7 @@ namespace Master.Forms
                     _dragStartSize = this.Size;
                     this.Capture = true;
                 }
-                else
+                else if (!PressMediaButton(e.Location))
                 {
                     _isDragging = true;
                     _dragStartCursor = Cursor.Position;
@@ -2191,7 +2748,7 @@ namespace Master.Forms
 
         private void OnWidgetMouseMove(object? sender, MouseEventArgs e)
         {
-            if (_config.IsFrozen) return;
+            if (MoveTerminalScroll(e) || _config.IsFrozen) return;
 
             if (_isResizing)
             {
@@ -2201,10 +2758,13 @@ namespace Master.Forms
                 int newW = _dragStartSize.Width;
                 int newH = _dragStartSize.Height;
 
+                int maxDimension = IsDecorativePanel ? HudWidgetConfig.MaxDecorativePanelDimension : int.MaxValue;
                 if (_resizeMode == 1 || _resizeMode == 3)
-                    newW = Math.Max(60, _dragStartSize.Width + deltaX);
+                    newW = Math.Clamp(_dragStartSize.Width + deltaX, IsAudioWave ? AudioWaveMinimumWidth : IsMediaPlayer ? MediaMinimumWidth : 60,
+                        Math.Max(maxDimension, _dragStartSize.Width));
                 if (_resizeMode == 2 || _resizeMode == 3)
-                    newH = Math.Max(25, _dragStartSize.Height + deltaY);
+                    newH = Math.Clamp(_dragStartSize.Height + deltaY, IsAudioWave ? AudioWaveMinimumHeight : IsMediaPlayer ? MediaMinimumHeight : 25,
+                        Math.Max(maxDimension, _dragStartSize.Height));
 
                 if (newW != this.Width || newH != this.Height)
                 {
@@ -2242,12 +2802,21 @@ namespace Master.Forms
                 3 => Cursors.SizeNWSE,
                 1 => Cursors.SizeWE,
                 2 => Cursors.SizeNS,
+                _ when HitMediaButton(e.Location) is { } command && MediaWidgetPlayback.Current?.Can(command) == true => Cursors.Hand,
                 _ => Cursors.Default
             };
         }
 
         private void OnWidgetMouseUp(object? sender, MouseEventArgs e)
         {
+            if (_terminalDragOffset.HasValue && e.Button == MouseButtons.Left)
+            {
+                _terminalDragOffset = null;
+                Capture = false;
+                RenderToScreen();
+                return;
+            }
+            if (ReleaseMediaButton(e)) return;
             if (_isResizing)
             {
                 _isResizing = false;
@@ -2257,6 +2826,7 @@ namespace Master.Forms
                 _config.Height = this.Height;
                 JsonConfigService.SaveSettings();
                 this.Cursor = Cursors.Default;
+                this.Invalidate();
             }
             if (_isDragging)
             {
@@ -2267,6 +2837,7 @@ namespace Master.Forms
                     {
                         form.Config.X = form.Left;
                         form.Config.Y = form.Top;
+                        form.Invalidate();
                     }
                     _groupDragStartLocations = null;
                 }
@@ -2274,6 +2845,7 @@ namespace Master.Forms
                 {
                     _config.X = this.Left;
                     _config.Y = this.Top;
+                    this.Invalidate();
                 }
                 JsonConfigService.SaveSettings();
             }
@@ -2288,12 +2860,6 @@ namespace Master.Forms
 
         private void RenderTextTableConkyStyle(Graphics g, int w, int h)
         {
-            if (_config.FilledArea && _config.AreaOpacity > 0)
-            {
-                using var bgBrush = new SolidBrush(Color.FromArgb(_config.AreaOpacity, 16, 20, 26));
-                g.FillRectangle(bgBrush, 0, 0, w, h);
-            }
-
             FontStyle fStyle = FontStyle.Regular;
             if (_config.TextFontStyleBold) fStyle |= FontStyle.Bold;
             if (_config.TextFontItalic) fStyle |= FontStyle.Italic;
@@ -2303,9 +2869,9 @@ namespace Master.Forms
             string fontFamily = string.IsNullOrWhiteSpace(_config.TextFontFamily) ? "Segoe UI" : _config.TextFontFamily;
             float fontSize = _config.TextFontSize > 0 ? _config.TextFontSize : 9.5f;
 
-            if (_config.TextAutoScaleFont && _config.Series.Count > 0)
+            if (_config.TextAutoScaleFont && _series.Count > 0)
             {
-                int totalRows = _config.Series.Count + (_config.ShowTitle ? 1 : 0);
+                int totalRows = _series.Count + (_config.ShowTitle ? 1 : 0);
                 float availH = Math.Max(20f, h - 14f - (totalRows * _config.TextLineSpacing));
                 float calcSize = Math.Max(7f, Math.Min(24f, (availH / totalRows) * 0.70f));
                 fontSize = calcSize;
@@ -2322,8 +2888,8 @@ namespace Master.Forms
             {
                 var logoLines = AsciiArtService.PrLogoCompact;
                 using var asciiFont = new Font("Consolas", 6.5f, FontStyle.Bold);
-                Color logoCol = _config.Series.Count > 0 ? _config.Series[0].GetColor() : Color.FromArgb(0, 255, 204);
-                using var asciiBrush = new SolidBrush(ApplyTextGlow(logoCol));
+                Color logoCol = _series.Count > 0 ? _series[0].GetColor() : Color.FromArgb(0, 255, 204);
+                using var asciiBrush = new SolidBrush(TextColor(HudColorRole.AsciiText, logoCol));
                 foreach (var l in logoLines)
                 {
                     if (curY >= h - 4) break;
@@ -2359,16 +2925,15 @@ namespace Master.Forms
             Color defaultValueCol = Color.White;
             try { defaultValueCol = ColorTranslator.FromHtml(_config.TextValueColorHex); } catch { }
 
-            using var labelBrush = new SolidBrush(ApplyTextGlow(defaultLabelCol));
-
-            for (int i = 0; i < _config.Series.Count; i++)
+            for (int i = 0; i < _series.Count; i++)
             {
-                var sCfg = _config.Series[i];
+                var sCfg = _series[i];
+                if (!sCfg.ShowLabel && !sCfg.ShowValue) continue;
                 string label = _config.TextForceUpperCase ? sCfg.Label.ToUpperInvariant() : sCfg.Label;
                 string valStr;
 
                 // 1. Checa se é sensor de texto de hardware
-                string hwText = SystemInfoService.GetHardwareStringValue(sCfg.SensorId);
+                string hwText = SystemInfoService.GetHardwareStringValue(sCfg.SensorId, sCfg);
                 if (!string.IsNullOrEmpty(hwText))
                 {
                     valStr = hwText;
@@ -2395,19 +2960,20 @@ namespace Master.Forms
                          sCfg.SensorId.StartsWith("usb_transfer_") || sCfg.SensorId.Contains("_down") || sCfg.SensorId.Contains("_up"))
                 {
                     float curVal = HardwareMonitorService.Instance.GetCurrentValue(sCfg.SensorId);
-                    if (curVal >= 1024 * 1024) valStr = $"{curVal / (1024 * 1024):0.1} MB/s";
-                    else if (curVal >= 1024) valStr = $"{curVal / 1024:0.1} KB/s";
-                    else valStr = $"{curVal:0.#} B/s";
+                    valStr = FormatByteRate(curVal);
                 }
                 else if (sCfg.SensorId == "ram_used_gb")
                 {
                     float curVal = HardwareMonitorService.Instance.GetCurrentValue(sCfg.SensorId);
                     valStr = $"{curVal:0.1} GB";
                 }
+                else if (HardwareMonitorService.Instance.TryGetCurrentValue(sCfg.SensorId, out float curVal))
+                {
+                    valStr = $"{curVal:0.#}%";
+                }
                 else
                 {
-                    float curVal = HardwareMonitorService.Instance.GetCurrentValue(sCfg.SensorId);
-                    valStr = $"{curVal:0.#}%";
+                    valStr = "Indisponível";
                 }
 
                 if (_config.TextForceUpperCase)
@@ -2415,30 +2981,26 @@ namespace Master.Forms
                     valStr = valStr.ToUpperInvariant();
                 }
 
-                var lblSize = g.MeasureString(label, font);
-                var valSize = g.MeasureString(valStr, font);
-                float rowH = Math.Max(lblSize.Height, valSize.Height);
-
+                float rowH = font.GetHeight(g);
                 if (curY + rowH > h - 4) break;
 
-                // Desenha rótulo
-                g.DrawString(label, font, labelBrush, padX, curY);
-
-                // Desenha valor
+                using var labelBrush = new SolidBrush(ApplyTextGlow(HudWidgetConfig.ReadColor(sCfg.LabelColorHex, defaultLabelCol)));
                 Color valColor = _config.TextUseSeriesColors ? sCfg.GetColor() : defaultValueCol;
-                using var valBrush = new SolidBrush(ApplyTextGlow(valColor));
+                using var valBrush = new SolidBrush(ApplyTextGlow(HudWidgetConfig.ReadColor(sCfg.ValueColorHex, valColor)));
 
-                float valX;
-                if (_config.TextValueAlign == 0) // Direita
+                float available = w - 2 * padX;
+                float labelWidth = sCfg.ShowLabel
+                    ? (sCfg.ShowValue ? Math.Min(g.MeasureString(label, font).Width + 3, available * .42f) : available)
+                    : 0;
+                float valueStart = padX + labelWidth + (sCfg.ShowLabel ? 4 : 0);
+                using var format = new StringFormat(StringFormatFlags.NoWrap) { Trimming = StringTrimming.EllipsisCharacter };
+                if (labelWidth > 0)
+                    g.DrawString(label, font, labelBrush, new RectangleF(padX, curY, labelWidth, rowH + 1), format);
+                if (sCfg.ShowValue && valueStart < w - padX)
                 {
-                    valX = w - padX - valSize.Width;
+                    format.Alignment = _config.TextValueAlign == 0 ? StringAlignment.Far : StringAlignment.Near;
+                    g.DrawString(valStr, font, valBrush, new RectangleF(valueStart, curY, w - padX - valueStart, rowH + 1), format);
                 }
-                else // Esquerda
-                {
-                    valX = padX + lblSize.Width + 14;
-                }
-
-                g.DrawString(valStr, font, valBrush, valX, curY);
 
                 curY += (int)rowH + _config.TextLineSpacing;
             }
@@ -2455,12 +3017,6 @@ namespace Master.Forms
 
         private void RenderNotesCheatSheetStyle(Graphics g, int w, int h)
         {
-            if (_config.FilledArea && _config.AreaOpacity > 0)
-            {
-                using var bgBrush = new SolidBrush(Color.FromArgb(_config.AreaOpacity, 16, 20, 26));
-                g.FillRectangle(bgBrush, 0, 0, w, h);
-            }
-
             FontStyle fStyle = FontStyle.Regular;
             if (_config.TextFontStyleBold) fStyle |= FontStyle.Bold;
             if (_config.TextFontItalic) fStyle |= FontStyle.Italic;
@@ -2472,6 +3028,12 @@ namespace Master.Forms
 
             using var font = new Font(fontFamily, fontSize, fStyle);
             using var fontTitle = new Font(fontFamily, Math.Max(8f, fontSize + 0.5f), FontStyle.Bold);
+            if (IsTerminalNote)
+            {
+                DrawTerminalNote(g, w, h, font);
+                DrawWidgetBorderAndGlow(g, w, h);
+                return;
+            }
             using var keyFont = new Font("Consolas", Math.Max(7.5f, fontSize - 0.5f), FontStyle.Bold);
 
             int padX = 8;
@@ -2541,8 +3103,8 @@ namespace Master.Forms
                     // Desenha badge da tecla / atalho
                     float keyBadgeW = keySz.Width + 8;
                     var badgeRect = new RectangleF(padX, curY, keyBadgeW, keySz.Height + 2);
-                    using var badgeFill = new SolidBrush(Color.FromArgb(35, leftColor.R, leftColor.G, leftColor.B));
-                    using var badgeBorder = new Pen(Color.FromArgb(120, leftColor.R, leftColor.G, leftColor.B), 1f);
+                    using var badgeFill = new SolidBrush(TextColor(HudColorRole.NotesBadge, Color.FromArgb(35, leftColor)));
+                    using var badgeBorder = new Pen(TextColor(HudColorRole.NotesBadgeBorder, Color.FromArgb(120, leftColor)), 1f);
                     g.FillRectangle(badgeFill, badgeRect);
                     g.DrawRectangle(badgeBorder, badgeRect.X, badgeRect.Y, badgeRect.Width, badgeRect.Height);
 
@@ -2565,10 +3127,13 @@ namespace Master.Forms
             }
             else // Modo 1: Bloco de Notas Livre / Multiline Notes
             {
-                float remainH = Math.Max(20f, h - curY - 4);
-                var textRect = new RectangleF(padX, curY, w - (padX * 2), remainH);
+
+
+                float remainH = Math.Max(0f, h - curY - 4);
+                var textRect = new RectangleF(padX, curY, Math.Max(0, w - (padX * 2)), remainH);
                 string textToDraw = _config.TextForceUpperCase ? rawText.ToUpperInvariant() : rawText;
-                g.DrawString(textToDraw, font, leftBrush, textRect);
+                if (remainH > 0 && textRect.Width > 0)
+                    g.DrawString(textToDraw, font, leftBrush, textRect);
             }
 
             DrawWidgetBorderAndGlow(g, w, h);
@@ -2576,45 +3141,37 @@ namespace Master.Forms
 
         private void RenderAsciiLogoNeofetchStyle(Graphics g, int w, int h)
         {
-            if (_config.FilledArea && _config.AreaOpacity > 0)
-            {
-                using var bgBrush = new SolidBrush(Color.FromArgb(_config.AreaOpacity, 16, 20, 26));
-                g.FillRectangle(bgBrush, 0, 0, w, h);
-            }
-
             var lines = AsciiArtService.GetLogoLines(_config.AsciiLogoVariant);
             if (lines.Length == 0) return;
 
-            string fontFamily = "Consolas";
-            int maxLineLen = lines.Max(l => l.Length);
-            float fontWApprox = (w - 16f) / Math.Max(10, maxLineLen);
-            float fontHApprox = (h - 16f) / Math.Max(5, lines.Length);
-            float fontSize = Math.Max(5.5f, Math.Min(14f, Math.Min(fontWApprox * 1.6f, fontHApprox * 0.75f)));
+            using var asciiFont = new Font("Consolas", 14, FontStyle.Regular, GraphicsUnit.Pixel);
+            using var format = (StringFormat)StringFormat.GenericTypographic.Clone();
+            format.FormatFlags |= StringFormatFlags.NoWrap | StringFormatFlags.MeasureTrailingSpaces;
+            float charWidth = g.MeasureString("@", asciiFont, int.MaxValue, format).Width;
+            float lineHeight = asciiFont.GetHeight(g);
+            float artWidth = lines.Max(line => line.Length) * charWidth;
+            float artHeight = lines.Length * lineHeight;
+            float scale = Math.Min((w - 12f) / artWidth, (h - 12f) / artHeight);
+            if (scale <= 0) return;
 
-            using var asciiFont = new Font(fontFamily, fontSize, FontStyle.Bold);
-
-            Color logoCol = _config.Series.Count > 0 ? _config.Series[0].GetColor() : Color.FromArgb(0, 230, 255);
-            using var asciiBrush = new SolidBrush(ApplyTextGlow(logoCol));
-
-            float curY = 6;
-            foreach (var line in lines)
+            Color logoCol = _config.AsciiLogoVariant switch
             {
-                if (curY >= h - 4) break;
-                g.DrawString(line, asciiFont, asciiBrush, 8, curY);
-                curY += fontSize * 1.25f;
-            }
+                3 => Color.FromArgb(233, 84, 32),
+                4 => Color.FromArgb(135, 207, 62),
+                _ => _series.Count > 0 ? _series[0].GetColor() : Color.WhiteSmoke
+            };
+            using var asciiBrush = new SolidBrush(TextColor(HudColorRole.AsciiText, logoCol));
+            var state = g.Save();
+            g.TranslateTransform((w - artWidth * scale) / 2, (h - artHeight * scale) / 2);
+            g.ScaleTransform(scale, scale);
+            for (int i = 0; i < lines.Length; i++) g.DrawString(lines[i], asciiFont, asciiBrush, 0, i * lineHeight, format);
+            g.Restore(state);
 
             DrawWidgetBorderAndGlow(g, w, h);
         }
 
         private void RenderDateTimeDigitalStyle(Graphics g, int w, int h)
         {
-            if (_config.FilledArea && _config.AreaOpacity > 0)
-            {
-                using var bgBrush = new SolidBrush(Color.FromArgb(_config.AreaOpacity, 16, 20, 26));
-                g.FillRectangle(bgBrush, 0, 0, w, h);
-            }
-
             DateTime now = DateTime.Now;
             var ci = new System.Globalization.CultureInfo("pt-BR");
 
@@ -2631,10 +3188,10 @@ namespace Master.Forms
             string dayOfWeekStr = char.ToUpper(now.ToString("dddd", ci)[0]) + now.ToString("dddd", ci).Substring(1);
             string dateStr = now.ToString("dd 'de' MMMM 'de' yyyy", ci);
 
-            Color primeColor = _config.Series.Count > 0 ? _config.Series[0].GetColor() : Color.FromArgb(0, 255, 204);
-            using var timeBrush = new SolidBrush(ApplyTextGlow(primeColor));
-            using var titleBrush = new SolidBrush(ApplyTextGlow(_config.GetTitleColor()));
-            using var subtitleBrush = new SolidBrush(ApplyTextGlow(Color.FromArgb(200, 255, 255, 255)));
+            Color primeColor = _series.Count > 0 ? _series[0].GetColor() : Color.FromArgb(0, 255, 204);
+            using var timeBrush = new SolidBrush(TextColor(HudColorRole.ClockTime, primeColor));
+            using var titleBrush = new SolidBrush(TextColor(HudColorRole.ClockDay, _config.GetTitleColor()));
+            using var subtitleBrush = new SolidBrush(TextColor(HudColorRole.ClockDate, Color.FromArgb(200, 255, 255, 255)));
 
             string fontFam = string.IsNullOrWhiteSpace(_config.DateTimeFontFamily) ? "Segoe UI" : _config.DateTimeFontFamily;
 
@@ -2790,12 +3347,6 @@ namespace Master.Forms
 
         private void RenderCalendarMonthStyle(Graphics g, int w, int h)
         {
-            if (_config.FilledArea && _config.AreaOpacity > 0)
-            {
-                using var bgBrush = new SolidBrush(Color.FromArgb(_config.AreaOpacity, 16, 20, 26));
-                g.FillRectangle(bgBrush, 0, 0, w, h);
-            }
-
             DateTime today = DateTime.Today;
             var ci = new System.Globalization.CultureInfo("pt-BR");
             string monthYearStr = today.ToString("MMMM yyyy", ci).ToUpperInvariant();
@@ -2827,11 +3378,12 @@ namespace Master.Forms
             Color weekendCol = Color.FromArgb(255, 82, 82);
             try { if (!string.IsNullOrWhiteSpace(_config.CalendarWeekendColorHex)) weekendCol = ColorTranslator.FromHtml(_config.CalendarWeekendColorHex); } catch { }
             using var weekendBrush = new SolidBrush(ApplyTextGlow(weekendCol));
-            using var weekdayBrush = new SolidBrush(ApplyTextGlow(Color.FromArgb(170, 200, 220)));
+            bool highlightWeekends = !string.IsNullOrWhiteSpace(_config.CalendarWeekendColorHex);
+            using var weekdayBrush = new SolidBrush(TextColor(HudColorRole.CalendarWeekday, Color.FromArgb(170, 200, 220)));
 
             for (int i = 0; i < 7; i++)
             {
-                var brush = (i == 0 || i == 6) ? weekendBrush : weekdayBrush;
+                var brush = highlightWeekends && (i == 0 || i == 6) ? weekendBrush : weekdayBrush;
                 var sz = g.MeasureString(weekDays[i], headerFont);
                 float x = 8 + (i * colW) + (colW - sz.Width) / 2f;
                 g.DrawString(weekDays[i], headerFont, brush, x, curY);
@@ -2848,9 +3400,9 @@ namespace Master.Forms
             float rowH = Math.Max(14f, availableH / 6f);
 
             Color todayHighlightColor = _config.GetCalendarTodayColor();
-            using var todayBgBrush = new SolidBrush(todayHighlightColor);
-            using var todayTextBrush = new SolidBrush(Color.FromArgb(10, 10, 10));
-            using var normalDayBrush = new SolidBrush(ApplyTextGlow(Color.FromArgb(235, 235, 235)));
+            using var todayBgBrush = new SolidBrush(ApplyTextGlow(todayHighlightColor));
+            using var todayTextBrush = new SolidBrush(TextColor(HudColorRole.CalendarTodayText, Color.FromArgb(10, 10, 10)));
+            using var normalDayBrush = new SolidBrush(TextColor(HudColorRole.CalendarDay, Color.FromArgb(235, 235, 235)));
 
             int dayCounter = 1;
             for (int row = 0; row < 6; row++)
@@ -2883,7 +3435,7 @@ namespace Master.Forms
                     }
                     else
                     {
-                        var brush = (col == 0 || col == 6) ? weekendBrush : normalDayBrush;
+                        var brush = highlightWeekends && (col == 0 || col == 6) ? weekendBrush : normalDayBrush;
                         var sz = g.MeasureString(dStr, dayFont);
                         float tx = cx + (colW - sz.Width) / 2f;
                         float ty = cy + (rowH - sz.Height) / 2f;
@@ -2900,25 +3452,23 @@ namespace Master.Forms
 
         private void RenderWeatherForecastStyle(Graphics g, int w, int h)
         {
-            if (_config.FilledArea && _config.AreaOpacity > 0)
-            {
-                using var bgBrush = new SolidBrush(Color.FromArgb(_config.AreaOpacity, 16, 20, 26));
-                g.FillRectangle(bgBrush, 0, 0, w, h);
-            }
-
             var forecast = WeatherService.GetCachedOrFallback(_config.WeatherCity, _config.WeatherDaysCount);
-            int count = Math.Clamp(_config.WeatherDaysCount, 1, Math.Min(7, forecast.Days.Count));
-            if (count == 0) count = 4;
+            int count = Math.Min(Math.Clamp(_config.WeatherDaysCount, 1, 7), forecast.Days.Count);
+            if (count == 0)
+            {
+                DrawWidgetBorderAndGlow(g, w, h);
+                return;
+            }
 
             float colW = (float)(w - 16) / count;
             using var dayFont = new Font("Segoe UI", 9f, FontStyle.Bold);
             using var tempFont = new Font("Segoe UI", 8.5f, FontStyle.Bold);
             using var ppFont = new Font("Segoe UI", 7.5f, FontStyle.Regular);
 
-            using var dayBrush = new SolidBrush(ApplyTextGlow(_config.GetTitleColor()));
-            using var maxTempBrush = new SolidBrush(ApplyTextGlow(Color.White));
-            using var minTempBrush = new SolidBrush(ApplyTextGlow(Color.FromArgb(170, 190, 205)));
-            using var ppBrush = new SolidBrush(ApplyTextGlow(Color.FromArgb(0, 230, 255)));
+            using var dayBrush = new SolidBrush(TextColor(HudColorRole.WeatherDay, _config.GetTitleColor()));
+            using var maxTempBrush = new SolidBrush(TextColor(HudColorRole.WeatherMaximum, Color.White));
+            using var minTempBrush = new SolidBrush(TextColor(HudColorRole.WeatherMinimum, Color.FromArgb(170, 190, 205)));
+            using var ppBrush = new SolidBrush(TextColor(HudColorRole.WeatherPrecipitation, Color.FromArgb(0, 230, 255)));
 
             for (int i = 0; i < count; i++)
             {
@@ -2947,23 +3497,24 @@ namespace Master.Forms
                     bool isFahr = string.Equals(_config.WeatherUnit, "°F", StringComparison.OrdinalIgnoreCase);
                     float tMax = isFahr ? (day.TempMax * 9f / 5f + 32f) : day.TempMax;
                     float tMin = isFahr ? (day.TempMin * 9f / 5f + 32f) : day.TempMin;
-                    string tempStr = $"{tMax:0}° / {tMin:0}°";
-                    var tempSz = g.MeasureString(tempStr, tempFont);
-                    float tempX = colX + (colW - tempSz.Width) / 2f;
-                    g.DrawString(tempStr, tempFont, maxTempBrush, tempX, tempY);
+                    string maximum = $"{tMax:0}° / ";
+                    string minimum = $"{tMin:0}°";
+                    using var format = (StringFormat)StringFormat.GenericTypographic.Clone();
+                    format.FormatFlags |= StringFormatFlags.MeasureTrailingSpaces;
+                    float maxWidth = g.MeasureString(maximum, tempFont, int.MaxValue, format).Width;
+                    float minWidth = g.MeasureString(minimum, tempFont, int.MaxValue, format).Width;
+                    float tempX = colX + (colW - maxWidth - minWidth) / 2f;
+                    g.DrawString(maximum, tempFont, maxTempBrush, tempX, tempY, format);
+                    g.DrawString(minimum, tempFont, minTempBrush, tempX + maxWidth, tempY, format);
+                    tempY += tempFont.GetHeight(g);
+                }
 
-                    // 4. Precipitação (PP 90%)
-                    if (_config.WeatherShowPrecipitation)
-                    {
-                        string ppStr = $"PP {day.PrecipitationProbability}%";
-                        var ppSz = g.MeasureString(ppStr, ppFont);
-                        float ppX = colX + (colW - ppSz.Width) / 2f;
-                        float ppY = tempY + tempSz.Height;
-                        if (ppY + ppSz.Height <= h - 4)
-                        {
-                            g.DrawString(ppStr, ppFont, ppBrush, ppX, ppY);
-                        }
-                    }
+                if (_config.WeatherShowPrecipitation)
+                {
+                    string ppStr = $"PP {day.PrecipitationProbability}%";
+                    var ppSize = g.MeasureString(ppStr, ppFont);
+                    if (tempY + ppSize.Height <= h - 4)
+                        g.DrawString(ppStr, ppFont, ppBrush, colX + (colW - ppSize.Width) / 2f, tempY);
                 }
             }
 
@@ -2980,11 +3531,11 @@ namespace Master.Forms
             // 0 = Ensolarado
             if (weatherCode == 0)
             {
-                using var sunBrush = new SolidBrush(Color.FromArgb(255, 213, 79));
+                using var sunBrush = new SolidBrush(ChartColor(HudColorRole.WeatherSun, Color.FromArgb(255, 213, 79)));
                 g.FillEllipse(sunBrush, cx - r, cy - r, r * 2, r * 2);
 
                 // Raios do sol
-                using var rayPen = new Pen(Color.FromArgb(255, 213, 79), 1.5f);
+                using var rayPen = new Pen(ChartColor(HudColorRole.WeatherSun, Color.FromArgb(255, 213, 79)), 1.5f);
                 for (int a = 0; a < 8; a++)
                 {
                     double angle = a * (Math.PI / 4.0);
@@ -3000,20 +3551,20 @@ namespace Master.Forms
             // Parcialmente Nublado (Sol atrás da nuvem)
             if (weatherCode is 1 or 2)
             {
-                using var sunBrush = new SolidBrush(Color.FromArgb(255, 213, 79));
+                using var sunBrush = new SolidBrush(ChartColor(HudColorRole.WeatherSun, Color.FromArgb(255, 213, 79)));
                 g.FillEllipse(sunBrush, cx - r * 0.4f, cy - r * 0.9f, r * 1.3f, r * 1.3f);
 
-                DrawCloudShape(g, cx - r * 0.3f, cy + r * 0.1f, r * 1.2f, Color.FromArgb(220, 235, 245));
+                DrawCloudShape(g, cx - r * 0.3f, cy + r * 0.1f, r * 1.2f, ChartColor(HudColorRole.WeatherCloud, Color.FromArgb(220, 235, 245)));
                 return;
             }
 
             // Chuva ou Pancadas (61, 63, 65, 80, 81, 82)
             if (weatherCode is 51 or 53 or 55 or 61 or 63 or 65 or 80 or 81 or 82)
             {
-                DrawCloudShape(g, cx, cy - r * 0.3f, r * 1.4f, Color.FromArgb(176, 190, 205));
+                DrawCloudShape(g, cx, cy - r * 0.3f, r * 1.4f, ChartColor(HudColorRole.WeatherCloud, Color.FromArgb(176, 190, 205)));
 
                 // Gotas de chuva diagonais
-                using var rainPen = new Pen(Color.FromArgb(64, 196, 255), 1.5f);
+                using var rainPen = new Pen(ChartColor(HudColorRole.WeatherRain, Color.FromArgb(64, 196, 255)), 1.5f);
                 float dropY = cy + r * 0.6f;
                 g.DrawLine(rainPen, cx - r * 0.6f, dropY, cx - r * 0.8f, dropY + r * 0.6f);
                 g.DrawLine(rainPen, cx - r * 0.1f, dropY + 2, cx - r * 0.3f, dropY + r * 0.6f + 2);
@@ -3024,10 +3575,10 @@ namespace Master.Forms
             // Tempestade / Trovoadas (95, 96, 99)
             if (weatherCode is 95 or 96 or 99)
             {
-                DrawCloudShape(g, cx, cy - r * 0.35f, r * 1.4f, Color.FromArgb(100, 115, 130));
+                DrawCloudShape(g, cx, cy - r * 0.35f, r * 1.4f, ChartColor(HudColorRole.WeatherCloud, Color.FromArgb(100, 115, 130)));
 
                 // Raio amarelo em zig-zag
-                using var boltPen = new Pen(Color.FromArgb(255, 235, 59), 2f);
+                using var boltPen = new Pen(ChartColor(HudColorRole.WeatherLightning, Color.FromArgb(255, 235, 59)), 2f);
                 float bx = cx;
                 float by = cy + r * 0.4f;
                 PointF[] bolt = {
@@ -3043,8 +3594,8 @@ namespace Master.Forms
             // Neve (71, 73, 75)
             if (weatherCode is 71 or 73 or 75)
             {
-                DrawCloudShape(g, cx, cy - r * 0.3f, r * 1.4f, Color.FromArgb(200, 220, 240));
-                using var snowBrush = new SolidBrush(Color.White);
+                DrawCloudShape(g, cx, cy - r * 0.3f, r * 1.4f, ChartColor(HudColorRole.WeatherCloud, Color.FromArgb(200, 220, 240)));
+                using var snowBrush = new SolidBrush(ChartColor(HudColorRole.WeatherSnow, Color.White));
                 g.FillEllipse(snowBrush, cx - 6, cy + r * 0.6f, 3, 3);
                 g.FillEllipse(snowBrush, cx, cy + r * 0.8f, 3, 3);
                 g.FillEllipse(snowBrush, cx + 6, cy + r * 0.6f, 3, 3);
@@ -3052,7 +3603,7 @@ namespace Master.Forms
             }
 
             // Padrão: Nublado
-            DrawCloudShape(g, cx, cy, r * 1.5f, Color.FromArgb(207, 216, 220));
+            DrawCloudShape(g, cx, cy, r * 1.5f, ChartColor(HudColorRole.WeatherCloud, Color.FromArgb(207, 216, 220)));
         }
 
         private void DrawCloudShape(Graphics g, float cx, float cy, float scale, Color color)
@@ -3069,9 +3620,19 @@ namespace Master.Forms
         {
             if (disposing)
             {
-                HardwareMonitorService.Instance.OnMetricsUpdated -= OnHardwareMetricsUpdated;
-                Master.Services.Hardware.SystemInfoService.OnSnapshotReady -= OnSystemSnapshotReady;
+                StopMediaPlaybackUpdates();
+                StopAudioWave();
+                try { _glassBackdrop?.Close(); } catch { }
+                _glassBackdrop = null;
+                if (!_isPreview && !_isInteractiveOverlay)
+                {
+                    HardwareMonitorService.Instance.OnMetricsUpdated -= OnHardwareMetricsUpdated;
+                    Master.Services.Hardware.SystemInfoService.OnSnapshotReady -= OnSystemSnapshotReady;
+                }
+                _effects.Pause();
+                _glowTimer?.Dispose();
                 _blinkTimer?.Dispose();
+                _terminalTimer?.Dispose();
             }
             base.Dispose(disposing);
         }

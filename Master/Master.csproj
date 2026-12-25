@@ -20,6 +20,17 @@
     <PackageReference Include="NAudio" Version="3.3.0" />
     <PackageReference Include="SharpAvi" Version="3.0.1" />
     <PackageReference Include="System.Management" Version="11.0.0" />
+    <Reference Include="LibreHardwareMonitorLib">
+      <HintPath>Dependencies\LibreHardwareMonitor\LibreHardwareMonitorLib.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <None Update="Dependencies\LibreHardwareMonitor\*.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="Dependencies\PresentMon\*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
   </ItemGroup>
 
   <ItemGroup>

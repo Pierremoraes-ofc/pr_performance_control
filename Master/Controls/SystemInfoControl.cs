@@ -255,25 +255,12 @@ namespace Master.Controls
         {
             if (index < 0 || index >= _tabPanels.Length) return;
             _activeTabIndex = index;
-            Color themeBorder = Master.biblioteca.borderColor;
 
             for (int i = 0; i < _tabPanels.Length; i++)
             {
-                bool active = (i == index);
+                bool active = i == index;
                 _tabPanels[i].Visible = active;
-
-                if (active)
-                {
-                    _tabButtons[i].BackColor = _isDark ? Color.FromArgb(52, 52, 52) : Color.FromArgb(238, 238, 238);
-                    _tabButtons[i].IconColor = themeBorder;
-                    _tabButtons[i].FlatAppearance.BorderColor = themeBorder;
-                }
-                else
-                {
-                    _tabButtons[i].BackColor = _isDark ? Color.FromArgb(48, 48, 48) : Color.FromArgb(230, 230, 230);
-                    _tabButtons[i].IconColor = _isDark ? Color.FromArgb(170, 175, 185) : Color.FromArgb(85, 90, 100);
-                    _tabButtons[i].FlatAppearance.BorderColor = _isDark ? Color.FromArgb(58, 58, 58) : Color.FromArgb(200, 200, 200);
-                }
+                PanelTheme.StyleButton(_tabButtons[i], active);
             }
         }
 
@@ -813,11 +800,11 @@ namespace Master.Controls
         public void ApplyTheme(bool isDark)
         {
             _isDark = isDark;
-            Color bg = isDark ? Color.FromArgb(40, 40, 40) : Color.FromArgb(224, 224, 224);
-            Color fg = isDark ? Color.White : Color.Black;
-            Color boxBg = isDark ? Color.FromArgb(28, 28, 28) : Color.White;
-            Color border = isDark ? Color.FromArgb(60, 60, 60) : Color.FromArgb(190, 190, 190);
-            Color accent = Master.biblioteca.borderColor;
+            Color bg = PanelTheme.Form;
+            Color fg = PanelTheme.Text;
+            Color boxBg = PanelTheme.Input;
+            Color border = PanelTheme.Outline;
+            Color accent = PanelTheme.Text;
 
             this.BackColor = bg;
             _pnlContent.BackColor = bg;
@@ -853,9 +840,7 @@ namespace Master.Controls
                 }
                 else if (c is Button btn && btn.Parent != _pnlTabBar)
                 {
-                    btn.BackColor = _isDark ? Color.FromArgb(48, 48, 48) : Color.FromArgb(230, 230, 230);
-                    btn.ForeColor = fg;
-                    btn.FlatAppearance.BorderColor = _isDark ? Color.FromArgb(58, 58, 58) : Color.FromArgb(200, 200, 200);
+                    PanelTheme.StyleButton(btn);
                 }
                 else if (c.HasChildren && c != _pnlTabBar)
                 {

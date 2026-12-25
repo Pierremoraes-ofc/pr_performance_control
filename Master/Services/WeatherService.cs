@@ -21,6 +21,7 @@ namespace Master.Services
     public class WeatherForecastData
     {
         public string City { get; set; } = "Local";
+        internal bool HasResolvedLocation { get; set; }
         public DateTime LastUpdated { get; set; } = DateTime.MinValue;
         public List<WeatherDayData> Days { get; set; } = new();
     }
@@ -32,6 +33,10 @@ namespace Master.Services
         private static DateTime _lastFetchTime = DateTime.MinValue;
         private static string _lastRequestedCity = "";
         private static bool _isFetching = false;
+
+        internal static WeatherForecastData? GetActualForecast(string city) =>
+            string.Equals(_lastRequestedCity, city, StringComparison.OrdinalIgnoreCase) && _cachedData is { HasResolvedLocation: true }
+                ? _cachedData : null;
 
         public static WeatherForecastData GetCachedOrFallback(string configuredCity, int daysCount)
         {
@@ -52,7 +57,7 @@ namespace Master.Services
             return GenerateFallbackForecast(configuredCity, daysCount);
         }
 
-        public static async Task<WeatherForecastData?> FetchWeatherAsync(string configuredCity)
+        public static async Task<WeatherForecastData?> FetchWeatherAsync(string configuredCity, bool requireResolvedLocation = false)
         {
             if (_isFetching) return _cachedData;
             _isFetching = true;
@@ -62,6 +67,7 @@ namespace Master.Services
                 double lat = -23.5505;
                 double lon = -46.6333;
                 string cityName = "São Paulo";
+                bool locationResolved = false;
 
                 if (string.IsNullOrWhiteSpace(configuredCity))
                 {
@@ -76,6 +82,7 @@ namespace Master.Services
                             lat = root.GetProperty("lat").GetDouble();
                             lon = root.GetProperty("lon").GetDouble();
                             cityName = root.GetProperty("city").GetString() ?? "Local";
+                            locationResolved = true;
                         }
                     }
                     catch
@@ -101,6 +108,7 @@ namespace Master.Services
                             lat = first.GetProperty("latitude").GetDouble();
                             lon = first.GetProperty("longitude").GetDouble();
                             cityName = first.GetProperty("name").GetString() ?? configuredCity;
+                            locationResolved = true;
                         }
                         else
                         {
@@ -112,6 +120,8 @@ namespace Master.Services
                         cityName = configuredCity;
                     }
                 }
+
+                if (requireResolvedLocation && !locationResolved) return GetActualForecast(configuredCity);
 
                 // 3. Consulta a previsão de 7 dias via Open-Meteo API
                 string url = string.Format(CultureInfo.InvariantCulture,
@@ -133,6 +143,7 @@ namespace Master.Services
                     var result = new WeatherForecastData
                     {
                         City = cityName,
+                        HasResolvedLocation = locationResolved,
                         LastUpdated = DateTime.Now
                     };
 

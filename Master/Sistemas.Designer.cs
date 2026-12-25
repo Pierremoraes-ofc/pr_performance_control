@@ -41,38 +41,34 @@
             label_Title = new Label();
             panel_Dashboard = new Panel();
             label_dpi_control = new Label();
-            trackBar_dpi_control = new TrackBar();
+            trackBar_dpi_control = new Master.Controls.ThemedTrackBar();
             label_border_style = new Label();
-            chkBottomLeft = new CheckBox();
-            chkBottomRight = new CheckBox();
-            chkTopRight = new CheckBox();
-            chkTopLeft = new CheckBox();
+            chkBottomLeft = new Master.Controls.ThemedCheckBox();
+            chkBottomRight = new Master.Controls.ThemedCheckBox();
+            chkTopRight = new Master.Controls.ThemedCheckBox();
+            chkTopLeft = new Master.Controls.ThemedCheckBox();
             label_border_radius = new Label();
-            trackBar_border_radius = new TrackBar();
+            trackBar_border_radius = new Master.Controls.ThemedTrackBar();
             label_system_opacity = new Label();
             label_bg_opacity = new Label();
-            trackBar_bgOpacity = new TrackBar();
+            trackBar_bgOpacity = new Master.Controls.ThemedTrackBar();
             label_percent_bg_opacity = new Label();
             label_border_size = new Label();
-            trackBar_opacityForm = new TrackBar();
-            trackBar_border_size = new TrackBar();
+            trackBar_opacityForm = new Master.Controls.ThemedTrackBar();
+            trackBar_border_size = new Master.Controls.ThemedTrackBar();
             label_percet_opacity = new Label();
             panel_Settings = new Panel();
             groupBox3 = new GroupBox();
             label_language = new Label();
             label_start_system = new Label();
             cmbLanguage = new ComboBox();
-            checkBox_start_system = new CheckBox();
+            checkBox_start_system = new Master.Controls.ThemedCheckBox();
             groupBox5 = new GroupBox();
             label_config_visual = new Label();
             label_percent_border_radius = new Label();
             label_percent_border_size = new Label();
             groupBox2 = new GroupBox();
             label_color_style = new Label();
-            pic_background_form = new PictureBox();
-            button_border_color = new Button();
-            pic_border_form = new PictureBox();
-            button_background_color = new Button();
             groupBox1 = new GroupBox();
             panel_left_button = new Panel();
             groupBox4 = new GroupBox();
@@ -85,12 +81,11 @@
             label_label_right_button_combination = new Label();
             label_label_right_button_action = new Label();
             label_label_right_configuration = new Label();
-            checkbox_right_button = new CheckBox();
+            checkbox_right_button = new Master.Controls.ThemedCheckBox();
             combobox_right_button_master = new ComboBox();
             label_right_button_master_button = new Label();
             panel_middle_button = new Panel();
             panel_Profile = new Panel();
-            colorDialog1 = new ColorDialog();
             panel_x_up_button = new Panel();
             panel_x_down_button = new Panel();
             toolTip_sistemas = new ToolTip(components);
@@ -106,8 +101,6 @@
             groupBox3.SuspendLayout();
             groupBox5.SuspendLayout();
             groupBox2.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)pic_background_form).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)pic_border_form).BeginInit();
             groupBox1.SuspendLayout();
             panel_left_button.SuspendLayout();
             panel_right_button.SuspendLayout();
@@ -614,10 +607,6 @@
             // groupBox2
             // 
             groupBox2.Controls.Add(label_color_style);
-            groupBox2.Controls.Add(pic_background_form);
-            groupBox2.Controls.Add(button_border_color);
-            groupBox2.Controls.Add(pic_border_form);
-            groupBox2.Controls.Add(button_background_color);
             groupBox2.FlatStyle = FlatStyle.Flat;
             groupBox2.Location = new Point(306, 0);
             groupBox2.Name = "groupBox2";
@@ -635,54 +624,6 @@
             label_color_style.Size = new Size(135, 19);
             label_color_style.TabIndex = 30;
             label_color_style.Text = "System opacity";
-            // 
-            // pic_background_form
-            // 
-            pic_background_form.BackColor = Color.Lime;
-            pic_background_form.BorderStyle = BorderStyle.FixedSingle;
-            pic_background_form.Location = new Point(11, 37);
-            pic_background_form.Name = "pic_background_form";
-            pic_background_form.Size = new Size(30, 30);
-            pic_background_form.TabIndex = 48;
-            pic_background_form.TabStop = false;
-            // 
-            // button_border_color
-            // 
-            button_border_color.FlatStyle = FlatStyle.Flat;
-            button_border_color.Font = new Font("Source Code Pro", 10F);
-            button_border_color.ForeColor = Color.White;
-            button_border_color.Location = new Point(47, 73);
-            button_border_color.Name = "button_border_color";
-            button_border_color.Size = new Size(144, 30);
-            button_border_color.TabIndex = 44;
-            button_border_color.Text = "Border Color";
-            button_border_color.TextAlign = ContentAlignment.TopCenter;
-            button_border_color.UseVisualStyleBackColor = true;
-            button_border_color.Click += button_border_color_Click;
-            // 
-            // pic_border_form
-            // 
-            pic_border_form.BackColor = Color.Lime;
-            pic_border_form.BorderStyle = BorderStyle.FixedSingle;
-            pic_border_form.Location = new Point(11, 73);
-            pic_border_form.Name = "pic_border_form";
-            pic_border_form.Size = new Size(30, 30);
-            pic_border_form.TabIndex = 45;
-            pic_border_form.TabStop = false;
-            // 
-            // button_background_color
-            // 
-            button_background_color.FlatStyle = FlatStyle.Flat;
-            button_background_color.Font = new Font("Source Code Pro", 10F);
-            button_background_color.ForeColor = Color.White;
-            button_background_color.Location = new Point(47, 37);
-            button_background_color.Name = "button_background_color";
-            button_background_color.Size = new Size(144, 30);
-            button_background_color.TabIndex = 47;
-            button_background_color.Text = "Border Color";
-            button_background_color.TextAlign = ContentAlignment.TopCenter;
-            button_background_color.UseVisualStyleBackColor = true;
-            button_background_color.Click += button_background_color_Click;
             // 
             // groupBox1
             // 
@@ -982,8 +923,6 @@
             groupBox5.PerformLayout();
             groupBox2.ResumeLayout(false);
             groupBox2.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)pic_background_form).EndInit();
-            ((System.ComponentModel.ISupportInitialize)pic_border_form).EndInit();
             groupBox1.ResumeLayout(false);
             groupBox1.PerformLayout();
             panel_left_button.ResumeLayout(false);
@@ -1025,13 +964,8 @@
         private FontAwesome.Sharp.IconButton icon_night;
         private FontAwesome.Sharp.IconButton icon_day;
         private CheckBox checkBox_start_system;
-        private PictureBox pic_border_form;
-        private Button button_border_color;
         private Label label_language;
         private ComboBox cmbLanguage;
-        private ColorDialog colorDialog1;
-        private PictureBox pic_background_form;
-        private Button button_background_color;
         private Label label_percent_border_size;
         private Label label_percent_border_radius;
         private GroupBox groupBox5;

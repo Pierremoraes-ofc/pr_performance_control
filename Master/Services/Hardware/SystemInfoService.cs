@@ -80,18 +80,6 @@ namespace Master.Services.Hardware
                    sid.Contains("fan");
         }
 
-        public static float GetCpuTemperature()
-        {
-            float load = HardwareMonitorService.Instance.GetCurrentValue("cpu_total");
-            return Math.Clamp(38f + (load * 0.42f) + (float)(Math.Sin(DateTime.Now.Second * 0.2) * 1.5), 35f, 95f);
-        }
-
-        public static float GetGpuTemperature()
-        {
-            float load = HardwareMonitorService.Instance.GetCurrentValue("gpu_usage");
-            return Math.Clamp(40f + (load * 0.38f) + (float)(Math.Cos(DateTime.Now.Second * 0.25) * 1.2), 38f, 92f);
-        }
-
         public static float GetRamTemperature()
         {
             float load = HardwareMonitorService.Instance.GetCurrentValue("ram_usage_percent");
@@ -109,9 +97,12 @@ namespace Master.Services.Hardware
             return Math.Clamp(34f + (float)(Math.Sin((DateTime.Now.Minute + DateTime.Now.Second) * 0.1) * 2.0), 30f, 60f);
         }
 
-        public static string GetHardwareStringValue(string sensorId)
+        public static string GetHardwareStringValue(string sensorId, Master.Models.HudSeriesConfig? series = null)
         {
-            if (!IsHardwareTextSensor(sensorId)) return string.Empty;
+            if (string.IsNullOrWhiteSpace(sensorId)) return string.Empty;
+            string sid = sensorId.ToLowerInvariant();
+            if (LiveHardwareSensors.Handles(sid)) return LiveHardwareSensors.GetText(sid);
+            if (!IsHardwareTextSensor(sid)) return string.Empty;
 
             try
             {
@@ -121,8 +112,6 @@ namespace Master.Services.Hardware
                     EnsurePreloading();
                     return "Carregando...";
                 }
-
-                string sid = sensorId.ToLowerInvariant();
 
                 return sid switch
                 {
@@ -138,21 +127,28 @@ namespace Master.Services.Hardware
                     "mobo_pcie_link" => $"{snap.Mainboard.CurrentLinkWidth} (Máx {snap.Mainboard.MaxSupportedLinkWidth})",
                     "mobo_bus_specs" => snap.Mainboard.BusSpecs,
                     "mobo_temp" or "mobo_temperature" => $"{(int)GetMoboTemperature()} °C",
-                    "mobo_fan_cpu" => $"{(int)(950 + (HardwareMonitorService.Instance.GetCurrentValue("cpu_total") / 100f * 850))} RPM",
-                    "mobo_fan_sys" => $"{(int)(800 + (HardwareMonitorService.Instance.GetCurrentValue("cpu_total") / 100f * 400))} RPM",
                     "mobo_vcore" => "1.21 V",
 
                     // CPU
-                    "cpu_spec_name" => snap.Cpu.ProcessorName,
+                    "cpu_spec_name" => series?.CompactProcessorName == true
+                        ? System.Text.RegularExpressions.Regex.Replace(snap.Cpu.ProcessorName,
+                            @"\s+(?:\d+-Core\s+Processor|CPU\b.*|Processor(?:\s+with\b.*)?|with\b.*)$", "",
+                            System.Text.RegularExpressions.RegexOptions.IgnoreCase).Trim()
+                        : snap.Cpu.ProcessorName,
                     "cpu_socket" => snap.Cpu.Package,
-                    "cpu_cores_threads" => $"{snap.Cpu.Cores} Cores / {snap.Cpu.Threads} Threads",
+                    "cpu_cores_threads" => (series?.ShowCoreCount != false, series?.ShowThreadCount != false) switch
+                    {
+                        (true, true) => $"{snap.Cpu.Cores} Cores / {snap.Cpu.Threads} Threads",
+                        (true, false) => $"{snap.Cpu.Cores} Cores",
+                        (false, true) => $"{snap.Cpu.Threads} Threads",
+                        _ => "—"
+                    },
                     "cpu_clock" => snap.Cpu.CoreSpeed,
                     "cpu_bus" => snap.Cpu.BusSpeed,
                     "cpu_technology" => snap.Cpu.Technology,
                     "cpu_codename" => snap.Cpu.CodeName,
                     "cpu_tdp" => snap.Cpu.MaxTdp,
                     "cpu_l3" => snap.Cpu.Level3,
-                    "cpu_temp" or "cpu_temperature" => $"{(int)GetCpuTemperature()} °C",
                     "cpu_power" => $"{(int)(35 + (HardwareMonitorService.Instance.GetCurrentValue("cpu_total") / 100f * 70))} W",
                     "cpu_voltage" => $"{(1.05f + (HardwareMonitorService.Instance.GetCurrentValue("cpu_total") / 100f * 0.25f)):0.00} V",
 
@@ -174,10 +170,8 @@ namespace Master.Services.Hardware
                     "gpu_vram" => snap.GraphicsCards.FirstOrDefault()?.MemorySize ?? "N/A",
                     "gpu_vram_type" => snap.GraphicsCards.FirstOrDefault()?.MemoryType ?? "N/A",
                     "gpu_resolution" => snap.GraphicsCards.FirstOrDefault()?.Resolution ?? "N/A",
-                    "gpu_temp" or "gpu_temperature" => $"{(int)GetGpuTemperature()} °C",
                     "gpu_power" => $"{(int)(25 + (HardwareMonitorService.Instance.GetCurrentValue("gpu_usage") / 100f * 165))} W",
                     "gpu_clock" => $"{(int)(1200 + (HardwareMonitorService.Instance.GetCurrentValue("gpu_usage") / 100f * 1350))} MHz",
-                    "gpu_fan" or "gpu_fan_speed" => $"{(int)(30 + (HardwareMonitorService.Instance.GetCurrentValue("gpu_usage") / 100f * 55))}% ({(int)(1100 + (HardwareMonitorService.Instance.GetCurrentValue("gpu_usage") / 100f * 1400))} RPM)",
 
                     // Discos & Armazenamento
                     "disk_temp" or "disk_temperature" => $"{(int)GetDiskTemperature()} °C",

@@ -29,7 +29,37 @@ namespace Master.Models
         CalendarMonth = 20,     // Calendário Mensal com Dia de Hoje Destacado
         WeatherForecast = 21,   // Previsão do Tempo Multi-Dias com Ícones e Precipitação
         NotesCheatSheet = 22,   // Bloco de Anotações & Teclas de Atalho (Cheat Sheet)
-        AsciiLogoNeofetch = 23  // Logo PR Performance em Arte ASCII (Estilo Neofetch)
+        AsciiLogoNeofetch = 23,  // Logo PR Performance em Arte ASCII (Estilo Neofetch)
+        DateTimeAnalog = 24,
+        DecorativePanel = 25,
+        MediaPlayer = 26,
+        AudioWave = 27
+    }
+
+    public enum HudPanelShape { Rectangle, Square, Triangle, Trapezoid, Diamond, Ellipse }
+
+    [Flags]
+    public enum HudEffectTarget
+    {
+        None = 0,
+        Chart = 1,
+        Text = 2,
+        Border = 4,
+        Icon = 8,
+        Background = 16
+    }
+
+    public enum HudColorRole
+    {
+        ChartTrack, ChartGrid, ChartMarker, ChartNeedle, ChartPeak, ChartFill,
+        ChartOutline, ChartCenter, ChartValue, ChartScale,
+        LegendLabel, LegendValue, LegendMarker,
+        BackgroundGradient, GlassHighlight, GlassShadow, GlassRim,
+        ClockTime, ClockDay, ClockDate, CalendarWeekday, CalendarDay, CalendarTodayText,
+        WeatherDay, WeatherMaximum, WeatherMinimum, WeatherPrecipitation,
+        WeatherSun, WeatherCloud, WeatherRain, WeatherLightning, WeatherSnow,
+        NotesBadge, NotesBadgeBorder, AsciiText, ShortcutHover, ShortcutIcon,
+        ClockFace, ClockMarks, ClockHoursHand, ClockMinutesHand, ClockSecondsHand
     }
 
     public class HudSeriesConfig
@@ -37,6 +67,15 @@ namespace Master.Models
         public string SensorId { get; set; } = string.Empty;
         public string Label { get; set; } = string.Empty;
         public string ColorHex { get; set; } = "#00FFCC";
+        public bool IsVisible { get; set; } = true;
+        public bool ShowLabel { get; set; } = true;
+        public bool ShowValue { get; set; } = true;
+        public string? LabelColorHex { get; set; }
+        public string? ValueColorHex { get; set; }
+        public string? FillColorHex { get; set; }
+        public bool CompactProcessorName { get; set; }
+        public bool ShowCoreCount { get; set; } = true;
+        public bool ShowThreadCount { get; set; } = true;
         public float MaxValue { get; set; } = 100f;
 
         public Color GetColor()
@@ -53,6 +92,8 @@ namespace Master.Models
 
     public class HudWidgetConfig
     {
+        internal const int MaxDecorativePanelDimension = 8192;
+
         public string Id { get; set; } = Guid.NewGuid().ToString();
         public string Title { get; set; } = "Widget";
         public string Category { get; set; } = "CPU"; // CPU, GPU, RAM, Wi-Fi, Ethernet, Discos, Motherboard, Extras
@@ -75,6 +116,21 @@ namespace Master.Models
         public float LineThickness { get; set; } = 1.8f;
         public string ColorTheme { get; set; } = "Neon";
         public string TitleColorHex { get; set; } = "#FFFFFF";
+        public bool MediaShowArc { get; set; } = true;
+        public bool MediaShowWave { get; set; }
+        public bool MediaShowPlayerName { get; set; }
+        public bool MediaOnlyWhilePlaying { get; set; }
+        public int AudioWaveBassGain { get; set; } = 100;
+        public int AudioWaveMidGain { get; set; } = 100;
+        public int AudioWaveTrebleGain { get; set; } = 100;
+        public int AudioWaveBarWidth { get; set; } = DefaultAudioWaveBarWidth;
+        public int AudioWaveGateDb { get; set; } = DefaultAudioWaveGateDb;
+        internal const int MaxAudioWaveGain = 200;
+        internal const int DefaultAudioWaveBarWidth = 2;
+        internal const int MaxAudioWaveBarWidth = 12;
+        internal const int DefaultAudioWaveGateDb = -24;
+        internal const int MinAudioWaveGateDb = -60;
+        internal const int MaxAudioWaveGateDb = -6;
 
         public Color GetTitleColor()
         {
@@ -106,8 +162,48 @@ namespace Master.Models
         public bool EnableBadContactEffect { get; set; } = false; // Efeito de piscar / mau contato elétrico oscilante aleatório
         public int GlowSpeed { get; set; } = 3; // Velocidade do efeito: 1 = Muito Lento (0.5x), 2 = Lento (0.75x), 3 = Normal (1x), 4 = Rápido (1.5x), 5 = Turbo (2.5x)
         public int GlowEffectTarget { get; set; } = 0; // 0 = Ambos (Caixa e Textos), 1 = Apenas Caixa / Borda, 2 = Apenas Textos
-        public bool GlowTargetBorder => GlowEffectTarget is 0 or 1;
-        public bool GlowTargetText => GlowEffectTarget is 0 or 2;
+        public int? BreathingIntervalSeconds { get; set; }
+        public int? FlickerIntervalSeconds { get; set; }
+        public bool RandomizeFlickerInterval { get; set; } = true;
+
+        internal int GetBreathingIntervalSeconds() => Math.Clamp(BreathingIntervalSeconds ?? (GlowSpeed switch
+        {
+            1 => 5, 2 => 3, 4 => 2, 5 => 1, _ => 2
+        }), 1, 3659);
+
+        internal int GetFlickerIntervalSeconds() => Math.Clamp(FlickerIntervalSeconds ?? (GlowSpeed switch
+        {
+            1 => 8, 2 => 5, 4 => 2, 5 => 1, _ => 4
+        }), 1, 3659);
+
+        public HudEffectTarget? HoverGlowTargets { get; set; }
+        public HudEffectTarget? BreathingTargets { get; set; }
+        public HudEffectTarget? BadContactTargets { get; set; }
+        public Dictionary<HudColorRole, string> ElementColors { get; set; } = new();
+
+        public HudEffectTarget GetEffectTargets(HudEffectTarget? targets) =>
+            targets ?? (GlowEffectTarget switch
+            {
+                1 => HudEffectTarget.Border,
+                2 => HudEffectTarget.Text,
+                _ => HudEffectTarget.Border | HudEffectTarget.Text
+            });
+
+        internal IReadOnlyList<HudSeriesConfig> GetVisibleSeries() =>
+            Series.Exists(series => !series.IsVisible)
+                ? Series.FindAll(series => series.IsVisible)
+                : Series;
+
+        public Color GetElementColor(HudColorRole role, Color fallback) =>
+            ElementColors.TryGetValue(role, out var hex) ? ReadColor(hex, fallback) : fallback;
+
+        internal static Color ReadColor(string? hex, Color fallback)
+        {
+            if (string.IsNullOrWhiteSpace(hex)) return fallback;
+            try { return Color.FromArgb(fallback.A, ColorTranslator.FromHtml(hex)); }
+            catch (ArgumentException) { return fallback; }
+            catch (FormatException) { return fallback; }
+        }
 
         public Color GetBorderColor()
         {
@@ -241,7 +337,7 @@ namespace Master.Models
         public int TextValueAlign { get; set; } = 0; // 0 = Direita (Alinhamento em colunas), 1 = Esquerda
 
         // Configurações de Bloco de Notas / Atalhos (Cheat Sheet)
-        public int NotesDisplayMode { get; set; } = 0; // 0 = Tabela 2 Colunas (Atalhos / De-Para), 1 = Bloco de Texto Completo
+        public int NotesDisplayMode { get; set; } = 0; // 0 = Atalhos, 1 = Texto livre, 2 = Terminal
         public string NotesRawText { get; set; } = "Win + D = Mostrar Área de Trabalho\nCtrl + Shift + Esc = Gerenciador de Tarefas\nWin + E = Explorador de Arquivos\nAlt + Tab = Alternar Janelas Abertas\nWin + V = Histórico da Área de Transferência";
         public string NotesLeftColorHex { get; set; } = "#00E5FF"; // Cor das Teclas / Coluna Esquerda
         public string NotesRightColorHex { get; set; } = "#FFFFFF"; // Cor das Ações / Coluna Direita
@@ -267,5 +363,60 @@ namespace Master.Models
         // Configurações do Logo PR Performance (Arte ASCII)
         public bool ShowAsciiLogoHeader { get; set; } = false; // Exibir logo ASCII no cabeçalho
         public int AsciiLogoVariant { get; set; } = 0; // 0 = Neofetch Clássico, 1 = Bloco Cyber, 2 = Compacto
+
+        // Configurações de Fundo Glass / Vidro Embaçado (Glassmorphism & DWM)
+        public bool EnableGlassEffect { get; set; } = false; // Ativa fundo estilo vidro fosco
+        public int GlassEffectType { get; set; } = 4; // 0 = Desativado, 1 = Gradiente Sólido, 2 = Gradiente Translúcido, 3 = Aero Blur, 4 = Acrílico (Fluent), 5 = Host Backdrop (Mica), 6 = Vidro Fosco Puro
+        public int GlassBlurLevel { get; set; } = 40; // Nível de embaçado do vidro (1 a 100%)
+        public string GlassTintColorHex { get; set; } = "#10141A"; // Tom do vidro (translúcido dark)
+
+        public HudPanelShape PanelShape { get; set; }
+        public int PanelShapeRotation { get; set; }
+        public int PanelTaperPercent { get; set; } = 25;
+        public int PanelGradientAngle { get; set; } = 90;
+        public int PanelColorCount { get; set; } = 3;
+        public List<string> PanelColors { get; set; } = ["#344760", "#111720", "#28364B", "#3A536C", "#15212D", "#477083", "#202A38"];
+        public bool ClockShowNumbers { get; set; } = true;
+        public bool ClockShowMinuteMarks { get; set; } = true;
+
+        internal int GradientColorCount => Math.Clamp(PanelColorCount, 2, 8);
+        internal Color GetPanelColor(int stop)
+        {
+            if (stop == 0) return GetBackgroundColor();
+            int index = stop - 1;
+            return ReadColor(index < PanelColors.Count ? PanelColors[index] : null, GetBackgroundColor());
+        }
+
+        // Cor de Fundo / Área do Widget
+        public string BackgroundColorHex { get; set; } = "#10141A";
+
+        public Color GetBackgroundColor()
+        {
+            if (!string.IsNullOrWhiteSpace(BackgroundColorHex))
+            {
+                try { return ColorTranslator.FromHtml(BackgroundColorHex); } catch { }
+            }
+            if (!string.IsNullOrWhiteSpace(GlassTintColorHex))
+            {
+                try { return ColorTranslator.FromHtml(GlassTintColorHex); } catch { }
+            }
+            return Color.FromArgb(16, 20, 26);
+        }
+
+        public Color GetGlassTintColor()
+        {
+            return GetBackgroundColor();
+        }
+
+        // Configurações de Arredondamento da Moldura / Bordas
+        public int BorderCornerRadius { get; set; } = 0; // Raio geral de arredondamento (0 a 30 px)
+
+        public (float tl, float tr, float br, float bl) GetCornerRadii()
+        {
+            float r = Math.Max(0, BorderCornerRadius);
+            return (r, r, r, r);
+        }
+
+        public bool HasRoundedCorners => BorderCornerRadius > 0;
     }
 }

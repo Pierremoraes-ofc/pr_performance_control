@@ -1,4 +1,4 @@
-﻿namespace Master
+namespace Master
 {
     partial class MasterForm
     {
@@ -34,7 +34,6 @@
             contextMenuStrip1 = new ContextMenuStrip(components);
             abrirToolStripMenuItem = new ToolStripMenuItem();
             fecharToolStripMenuItem = new ToolStripMenuItem();
-            button4 = new Button();
             toolTip1 = new ToolTip(components);
             contextMenuStrip1.SuspendLayout();
             SuspendLayout();
@@ -77,20 +76,7 @@
             fecharToolStripMenuItem.Text = "Fechar";
             fecharToolStripMenuItem.Click += fecharToolStripMenuItem_Click;
             // 
-            // button4
             // 
-            button4.FlatAppearance.BorderSize = 0;
-            button4.FlatStyle = FlatStyle.Flat;
-            button4.Font = new Font("Source Code Pro", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            button4.ForeColor = Color.White;
-            button4.Location = new Point(518, 206);
-            button4.Name = "button4";
-            button4.Size = new Size(20, 20);
-            button4.TabIndex = 7;
-            button4.Text = "+";
-            button4.TextAlign = ContentAlignment.TopCenter;
-            button4.UseVisualStyleBackColor = true;
-            button4.Click += button4_Click;
             // 
             // MasterForm
             // 
@@ -98,7 +84,6 @@
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(40, 40, 40);
             ClientSize = new Size(800, 450);
-            Controls.Add(button4);
             Font = new Font("Source Code Pro", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
             ForeColor = SystemColors.ControlLight;
             FormBorderStyle = FormBorderStyle.None;
@@ -122,7 +107,6 @@
         private ContextMenuStrip contextMenuStrip1;
         private ToolStripMenuItem abrirToolStripMenuItem;
         private ToolStripMenuItem fecharToolStripMenuItem;
-        private Button button4;
         private ToolTip toolTip1;
     }
 }

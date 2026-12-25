@@ -147,12 +147,12 @@ namespace Master.Forms
         public void Cfg_Style()
         {
             bool isDark = Master.biblioteca.DayNight == 1;
-            Color bg = isDark ? Color.FromArgb(40, 40, 40) : Color.FromArgb(224, 224, 224);
-            Color fg = isDark ? Color.White : Color.Black;
+            Color bg = Master.Controls.PanelTheme.Form;
+            Color fg = Master.Controls.PanelTheme.Text;
 
             _panelTop.BackColor = bg;
             _lblTitle.ForeColor = fg;
-            _btnClose.IconColor = fg;
+            Master.Controls.PanelTheme.Apply(this);
             _picPreview.BackColor = isDark ? Color.FromArgb(18, 20, 24) : Color.FromArgb(235, 238, 242);
             this.Opacity = Master.biblioteca.SystemOpacity;
             this.Invalidate();

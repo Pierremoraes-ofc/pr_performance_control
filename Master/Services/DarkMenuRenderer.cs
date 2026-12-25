@@ -1,3 +1,4 @@
+using Master.Controls;
 using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -14,40 +15,40 @@ namespace Master.Services
             _isDark = isDark;
         }
 
-        public override Color ToolStripDropDownBackground => _isDark ? Color.FromArgb(28, 30, 36) : Color.FromArgb(245, 245, 248);
-        public override Color MenuBorder => _isDark ? Color.FromArgb(50, 55, 65) : Color.FromArgb(200, 205, 215);
+        public override Color ToolStripDropDownBackground => PanelTheme.Form;
+        public override Color MenuBorder => PanelTheme.Outline;
         public override Color MenuItemBorder => Color.Transparent;
 
         // Hover / Seleção
-        public override Color MenuItemSelected => _isDark ? Color.FromArgb(0, 122, 204) : Color.FromArgb(204, 232, 255);
-        public override Color MenuItemSelectedGradientBegin => _isDark ? Color.FromArgb(0, 122, 204) : Color.FromArgb(204, 232, 255);
-        public override Color MenuItemSelectedGradientEnd => _isDark ? Color.FromArgb(0, 122, 204) : Color.FromArgb(204, 232, 255);
+        public override Color MenuItemSelected => PanelTheme.Accent;
+        public override Color MenuItemSelectedGradientBegin => PanelTheme.Accent;
+        public override Color MenuItemSelectedGradientEnd => PanelTheme.Accent;
 
         // Barra e Menus
-        public override Color MenuStripGradientBegin => _isDark ? Color.FromArgb(28, 30, 36) : Color.FromArgb(245, 245, 248);
-        public override Color MenuStripGradientEnd => _isDark ? Color.FromArgb(28, 30, 36) : Color.FromArgb(245, 245, 248);
+        public override Color MenuStripGradientBegin => PanelTheme.Form;
+        public override Color MenuStripGradientEnd => PanelTheme.Form;
 
         // Coluna de Imagem / Check (Gutter) - mesma cor do fundo para efeito contínuo e moderno
-        public override Color ImageMarginGradientBegin => _isDark ? Color.FromArgb(28, 30, 36) : Color.FromArgb(245, 245, 248);
-        public override Color ImageMarginGradientMiddle => _isDark ? Color.FromArgb(28, 30, 36) : Color.FromArgb(245, 245, 248);
-        public override Color ImageMarginGradientEnd => _isDark ? Color.FromArgb(28, 30, 36) : Color.FromArgb(245, 245, 248);
-        public override Color ImageMarginRevealedGradientBegin => _isDark ? Color.FromArgb(28, 30, 36) : Color.FromArgb(245, 245, 248);
-        public override Color ImageMarginRevealedGradientMiddle => _isDark ? Color.FromArgb(28, 30, 36) : Color.FromArgb(245, 245, 248);
-        public override Color ImageMarginRevealedGradientEnd => _isDark ? Color.FromArgb(28, 30, 36) : Color.FromArgb(245, 245, 248);
+        public override Color ImageMarginGradientBegin => PanelTheme.Form;
+        public override Color ImageMarginGradientMiddle => PanelTheme.Form;
+        public override Color ImageMarginGradientEnd => PanelTheme.Form;
+        public override Color ImageMarginRevealedGradientBegin => PanelTheme.Form;
+        public override Color ImageMarginRevealedGradientMiddle => PanelTheme.Form;
+        public override Color ImageMarginRevealedGradientEnd => PanelTheme.Form;
 
         // Separadores
-        public override Color SeparatorDark => _isDark ? Color.FromArgb(50, 55, 65) : Color.FromArgb(215, 220, 225);
-        public override Color SeparatorLight => _isDark ? Color.FromArgb(35, 38, 46) : Color.FromArgb(240, 242, 245);
+        public override Color SeparatorDark => PanelTheme.Outline;
+        public override Color SeparatorLight => PanelTheme.Surface;
 
         // Checkmarks
-        public override Color CheckBackground => _isDark ? Color.FromArgb(16, 70, 115) : Color.FromArgb(180, 215, 255);
-        public override Color CheckSelectedBackground => _isDark ? Color.FromArgb(0, 140, 230) : Color.FromArgb(150, 200, 255);
-        public override Color CheckPressedBackground => _isDark ? Color.FromArgb(0, 140, 230) : Color.FromArgb(150, 200, 255);
-        public override Color ButtonSelectedHighlight => _isDark ? Color.FromArgb(0, 122, 204) : Color.FromArgb(204, 232, 255);
+        public override Color CheckBackground => PanelTheme.Accent;
+        public override Color CheckSelectedBackground => PanelTheme.Accent;
+        public override Color CheckPressedBackground => PanelTheme.Accent;
+        public override Color ButtonSelectedHighlight => PanelTheme.Accent;
 
         // Pressionado
-        public override Color MenuItemPressedGradientBegin => _isDark ? Color.FromArgb(20, 22, 28) : Color.FromArgb(225, 228, 235);
-        public override Color MenuItemPressedGradientEnd => _isDark ? Color.FromArgb(20, 22, 28) : Color.FromArgb(225, 228, 235);
+        public override Color MenuItemPressedGradientBegin => PanelTheme.Button;
+        public override Color MenuItemPressedGradientEnd => PanelTheme.Button;
     }
 
     public class DarkMenuRenderer : ToolStripProfessionalRenderer
@@ -61,7 +62,7 @@ namespace Master.Services
 
         protected override void OnRenderImageMargin(ToolStripRenderEventArgs e)
         {
-            Color bg = _isDark ? Color.FromArgb(28, 30, 36) : Color.FromArgb(245, 245, 248);
+            Color bg = PanelTheme.Form;
             using (var brush = new SolidBrush(bg))
             {
                 e.Graphics.FillRectangle(brush, e.AffectedBounds);
@@ -73,7 +74,7 @@ namespace Master.Services
             if (e.Item == null) return;
             if (e.Item.Selected && e.Item.Enabled)
             {
-                Color selColor = _isDark ? Color.FromArgb(0, 122, 204) : Color.FromArgb(204, 232, 255);
+                Color selColor = PanelTheme.Accent;
                 using (var brush = new SolidBrush(selColor))
                 {
                     Rectangle rect = new Rectangle(2, 0, e.Item.Width - 4, e.Item.Height);
@@ -93,11 +94,11 @@ namespace Master.Services
             Color textColor;
             if (!e.Item.Enabled)
             {
-                textColor = _isDark ? Color.FromArgb(110, 115, 125) : Color.FromArgb(160, 165, 175);
+                textColor = PanelTheme.Mix(PanelTheme.Text, PanelTheme.Form, .52f);
             }
             else if (e.Item.Selected)
             {
-                textColor = _isDark ? Color.White : Color.FromArgb(10, 20, 30);
+                textColor = PanelTheme.On(PanelTheme.Accent);
             }
             else if (e.Item.ForeColor == Color.Red || e.Item.ForeColor == Color.FromArgb(255, 80, 80))
             {
@@ -109,7 +110,7 @@ namespace Master.Services
             }
             else
             {
-                textColor = _isDark ? Color.FromArgb(235, 235, 240) : Color.FromArgb(30, 35, 45);
+                textColor = PanelTheme.Text;
             }
 
             TextFormatFlags flags = TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine;
@@ -119,7 +120,7 @@ namespace Master.Services
         protected override void OnRenderArrow(ToolStripArrowRenderEventArgs e)
         {
             if (e.Item == null) return;
-            e.ArrowColor = e.Item.Selected ? Color.White : (_isDark ? Color.FromArgb(200, 205, 215) : Color.FromArgb(60, 65, 75));
+            e.ArrowColor = e.Item.Selected ? PanelTheme.On(PanelTheme.Accent) : PanelTheme.Icon;
             base.OnRenderArrow(e);
         }
 
@@ -137,12 +138,12 @@ namespace Master.Services
                 rect.Inflate(1, 1);
             }
 
-            using (var brush = new SolidBrush(_isDark ? Color.FromArgb(0, 122, 204) : Color.FromArgb(200, 225, 255)))
+            using (var brush = new SolidBrush(PanelTheme.Accent))
             {
                 e.Graphics.FillRectangle(brush, rect);
             }
 
-            Color checkColor = _isDark ? Color.White : Color.FromArgb(0, 100, 180);
+            Color checkColor = PanelTheme.On(PanelTheme.Accent);
             using (var pen = new Pen(checkColor, 2f))
             {
                 int cx = rect.X + rect.Width / 2;
@@ -181,8 +182,8 @@ namespace Master.Services
             if (cms == null) return;
             cms.RenderMode = ToolStripRenderMode.Professional;
             cms.Renderer = new DarkMenuRenderer(isDark);
-            Color bg = isDark ? Color.FromArgb(28, 30, 36) : Color.FromArgb(245, 245, 248);
-            Color fg = isDark ? Color.White : Color.FromArgb(30, 35, 45);
+            Color bg = PanelTheme.Form;
+            Color fg = PanelTheme.Text;
             cms.BackColor = bg;
             cms.ForeColor = fg;
 
@@ -191,8 +192,8 @@ namespace Master.Services
 
         public static void ApplyThemeToItems(ToolStripItemCollection items, bool isDark)
         {
-            Color bg = isDark ? Color.FromArgb(28, 30, 36) : Color.FromArgb(245, 245, 248);
-            Color fg = isDark ? Color.White : Color.FromArgb(30, 35, 45);
+            Color bg = PanelTheme.Form;
+            Color fg = PanelTheme.Text;
 
             foreach (ToolStripItem item in items)
             {

@@ -28,6 +28,7 @@ namespace Master.Services
         private static long _ctrlDownTime = 0;
 
         public static bool IsEnabled { get; set; } = true;
+        public static bool IsRecordingActive { get; set; } = false;
 
         public static void Start()
         {
@@ -59,7 +60,7 @@ namespace Master.Services
 
         private static IntPtr HookCallback(int nCode, IntPtr wParam, IntPtr lParam)
         {
-            if (nCode >= 0 && IsEnabled)
+            if (nCode >= 0 && IsEnabled && IsRecordingActive)
             {
                 int vkCode = Marshal.ReadInt32(lParam);
                 int msg = wParam.ToInt32();

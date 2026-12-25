@@ -1,4 +1,4 @@
-﻿using Microsoft.Windows.Themes;
+using Microsoft.Windows.Themes;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -33,6 +33,10 @@ namespace Master
         private Panel _pnlScrollTrack = null!;
         private Panel _pnlScrollThumb = null!;
         private Control[] _menuItems = null!;
+        private readonly FontAwesome.Sharp.IconButton _gameMonitorButton;
+        private readonly Label _buildFooter = new() { TextAlign = ContentAlignment.MiddleCenter };
+        private readonly Font _compactBuildFont = new("Source Code Pro", 6.5f);
+        private static readonly string BuildVersion = typeof(FormMenu).Assembly.GetName().Version?.ToString() ?? Application.ProductVersion;
         private int _scrollOffset = 0;
         private bool _isDraggingThumb = false;
         private int _dragStartY;
@@ -45,6 +49,43 @@ namespace Master
         public FormMenu()
         {
             InitializeComponent();
+            _gameMonitorButton = new FontAwesome.Sharp.IconButton
+            {
+                Dock = DockStyle.Top, Height = icon_system_info.Height, Text = "     MONITOR DE JOGO",
+                FlatStyle = FlatStyle.Flat, IconChar = FontAwesome.Sharp.IconChar.ChartLine, IconSize = 20,
+                ImageAlign = ContentAlignment.MiddleLeft, TextAlign = ContentAlignment.MiddleRight
+            };
+            _gameMonitorButton.FlatAppearance.BorderSize = 0;
+            _gameMonitorButton.Click += (_, _) => Master.biblioteca._formSystem?.MenuSelect(
+                SistemaMenu.GameMonitor, Master.Controls.GameMonitorControl.PageTitle);
+            panel_menu_system.Controls.Add(_gameMonitorButton);
+            panel_menu_system.Height += _gameMonitorButton.Height;
+            var shortcuts = new FontAwesome.Sharp.IconButton
+            {
+                Dock = DockStyle.Top, Height = 30, Text = "TAREFAS E ATALHOS",
+                IconChar = FontAwesome.Sharp.IconChar.ThLarge, IconSize = 20,
+                ImageAlign = ContentAlignment.MiddleLeft, TextAlign = ContentAlignment.MiddleRight,
+                Padding = new Padding(0, 0, 18, 0)
+            };
+            shortcuts.FlatAppearance.BorderSize = 0;
+            shortcuts.Click += (_, _) => Master.biblioteca._formSystem?.MenuSelect(
+                SistemaMenu.DesktopShortcuts, "Área de Trabalho - Tarefas e atalhos");
+            panel_menu_desktop.Controls.Add(shortcuts);
+            panel_menu_desktop.Controls.SetChildIndex(shortcuts,
+                panel_menu_desktop.Controls.GetChildIndex(icon_desktop_extras) + 1);
+            var layers = new FontAwesome.Sharp.IconButton
+            {
+                Dock = DockStyle.Top, Height = 30, Text = "CAMADAS",
+                IconChar = FontAwesome.Sharp.IconChar.LayerGroup, IconSize = 20,
+                ImageAlign = ContentAlignment.MiddleLeft, TextAlign = ContentAlignment.MiddleRight,
+                Padding = new Padding(0, 0, 18, 0)
+            };
+            layers.FlatAppearance.BorderSize = 0;
+            layers.Click += (_, _) => Master.biblioteca._formSystem?.MenuSelect(
+                SistemaMenu.DesktopLayers, "Área de Trabalho - Camadas");
+            panel_menu_desktop.Controls.Add(layers);
+            panel_menu_desktop.Controls.SetChildIndex(layers, panel_menu_desktop.Controls.GetChildIndex(icon_desktop_extras));
+            panel_menu_desktop.Height += shortcuts.Height + layers.Height;
             EnsureLogosLoaded();
             if (Master.biblioteca.DayNight == 0 && _logoDark != null)
                 pictureBox1.Image = _logoDark;
@@ -198,7 +239,8 @@ namespace Master
                 panel_menu_tools,
                 icon_desktop,
                 panel_menu_desktop,
-                icon_profile
+                icon_profile,
+                icon_setting
             };
 
             // Remove os botões de menu de this.Controls e transfere para _panelMenuContainer sem docking conflitante
@@ -220,13 +262,13 @@ namespace Master
             panelLogo.Size = new Size(this.Width, 65);
             panelLogo.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
 
-            icon_setting.Dock = DockStyle.None;
-            icon_setting.Location = new Point(0, this.Height - 35);
-            icon_setting.Size = new Size(this.Width, 35);
-            icon_setting.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-
+            _buildFooter.AccessibleName = $"Build: {BuildVersion}";
+            Controls.Add(_buildFooter);
+            _buildFooter.BringToFront();
+            Resize += (_, _) => LayoutBuildFooter();
+            Disposed += (_, _) => _compactBuildFont.Dispose();
+            LayoutBuildFooter();
             panelLogo.BringToFront();
-            icon_setting.BringToFront();
 
             _panelMenuContainer.MouseWheel += OnMenuMouseWheel;
             AttachMouseWheelRecursive(_panelMenuContainer);
@@ -242,6 +284,17 @@ namespace Master
             LayoutMenu();
         }
 
+        private void LayoutBuildFooter()
+        {
+            if (_buildFooter.Parent == null) return;
+            bool compact = Width <= 45;
+            const int height = 35;
+            _buildFooter.SetBounds(0, ClientSize.Height - height, ClientSize.Width, height);
+            _buildFooter.Font = compact ? _compactBuildFont : Font;
+            _buildFooter.Text = compact ? $"Build:\r\n{BuildVersion}" : $"Build: {BuildVersion}";
+            _panelMenuContainer.Height = Math.Max(0, _buildFooter.Top - _panelMenuContainer.Top);
+        }
+
         private void ApplyMenuPaddings(bool collapsed)
         {
             var allButtons = new Control[]
@@ -249,6 +302,7 @@ namespace Master
                 icon_home,
                 icon_system,
                 icon_system_info,
+                _gameMonitorButton,
                 icon_tools,
                 icon_tools_colorpicker,
                 icon_tools_screenrecorder,
@@ -265,14 +319,15 @@ namespace Master
                 icon_setting
             };
 
-            Padding pad = collapsed ? new Padding(0) : new Padding(0, 0, 18, 0);
             foreach (var b in allButtons)
             {
-                if (b != null)
-                {
-                    b.Padding = pad;
-                }
+                int indent = b.Parent == panel_menu_system ? icon_system.IconSize + 1 :
+                    b.Parent == panel_menu_tools ? icon_tools.IconSize + 1 :
+                    b.Parent == panel_menu_desktop ? icon_desktop.IconSize + 1 : 0;
+                b.Padding = collapsed ? Padding.Empty : new Padding(indent, 0, 18, 0);
             }
+            foreach (Control item in panel_menu_desktop.Controls)
+                item.Padding = collapsed ? Padding.Empty : new Padding(icon_desktop.IconSize + 1, 0, 18, 0);
         }
 
         private void AttachMouseWheelRecursive(Control parent)
@@ -481,7 +536,7 @@ namespace Master
             {
                 _panelMenuContainer.Width = this.Width;
                 panelLogo.Width = this.Width;
-                icon_setting.Width = this.Width;
+                LayoutBuildFooter();
                 LayoutMenu();
             }
         }
@@ -531,136 +586,11 @@ namespace Master
                 _desktopPopup.ApplyTheme(Master.biblioteca.DayNight == 1);
             }
 
-            if (Master.biblioteca.DayNight == 0)
-            {
-                //  Tema Claro/Day
-                if (_logoDark != null) pictureBox1.Image = _logoDark;
-
-                Color bgLight = Color.FromArgb(224, 224, 224);
-                Color fgLight = Color.Black;
-
-                icon_home.IconColor = fgLight;
-                icon_home.ForeColor = fgLight;
-                icon_home.BackColor = bgLight;
-
-                icon_system.IconColor = fgLight;
-                icon_system.ForeColor = fgLight;
-                icon_system.BackColor = bgLight;
-
-                panel_menu_system.BackColor = Color.Silver;
-
-                icon_system_info.IconColor = fgLight;
-                icon_system_info.ForeColor = fgLight;
-                icon_system_info.BackColor = Color.Silver;
-
-                icon_tools.IconColor = fgLight;
-                icon_tools.ForeColor = fgLight;
-                icon_tools.BackColor = bgLight;
-
-                panel_menu_tools.BackColor = Color.Silver;
-
-                icon_tools_colorpicker.IconColor = fgLight;
-                icon_tools_colorpicker.ForeColor = fgLight;
-                icon_tools_colorpicker.BackColor = Color.Silver;
-
-                icon_tools_screenrecorder.IconColor = fgLight;
-                icon_tools_screenrecorder.ForeColor = fgLight;
-                icon_tools_screenrecorder.BackColor = Color.Silver;
-
-                icon_desktop.IconColor = fgLight;
-                icon_desktop.ForeColor = fgLight;
-                icon_desktop.BackColor = bgLight;
-
-                panel_menu_desktop.BackColor = Color.Silver;
-
-                var desktopBtnsLight = new[] { icon_desktop_cpu, icon_desktop_gpu, icon_desktop_ram, icon_desktop_network, icon_desktop_disks, icon_desktop_usb, icon_desktop_motherboard, icon_desktop_extras };
-                foreach (var b in desktopBtnsLight)
-                {
-                    b.IconColor = fgLight;
-                    b.ForeColor = fgLight;
-                    b.BackColor = Color.Silver;
-                }
-
-                icon_profile.IconColor = fgLight;
-                icon_profile.ForeColor = fgLight;
-                icon_profile.BackColor = bgLight;
-
-                icon_setting.IconColor = fgLight;
-                icon_setting.ForeColor = fgLight;
-                icon_setting.BackColor = bgLight;
-
-                panel1.BackColor = Color.FromArgb(224, 224, 224);
-                panelLogo.BackColor = Color.FromArgb(224, 224, 224);
-                if (lblTitle != null) lblTitle.ForeColor = Color.Black;
-                if (_pnlScrollTrack != null) _pnlScrollTrack.BackColor = Color.FromArgb(215, 215, 215);
-                if (_pnlScrollThumb != null) _pnlScrollThumb.BackColor = Color.FromArgb(170, 170, 170);
-            }
-            if (Master.biblioteca.DayNight == 1)
-            {
-                //  Tema Escuro/Night
-                if (_logoWhite != null) pictureBox1.Image = _logoWhite;
-
-                Color bgDark = Color.FromArgb(40, 40, 40);
-                Color fgDark = Color.White;
-
-                if (lblTitle != null) lblTitle.ForeColor = Color.White;
-
-                icon_home.IconColor = fgDark;
-                icon_home.ForeColor = fgDark;
-                icon_home.BackColor = bgDark;
-
-                icon_system.IconColor = fgDark;
-                icon_system.ForeColor = fgDark;
-                icon_system.BackColor = bgDark;
-
-                panel_menu_system.BackColor = Color.FromArgb(50, 50, 50);
-
-                icon_system_info.IconColor = fgDark;
-                icon_system_info.ForeColor = fgDark;
-                icon_system_info.BackColor = Color.FromArgb(50, 50, 50);
-
-                icon_tools.IconColor = fgDark;
-                icon_tools.ForeColor = fgDark;
-                icon_tools.BackColor = bgDark;
-
-                panel_menu_tools.BackColor = Color.FromArgb(50, 50, 50);
-
-                icon_tools_colorpicker.IconColor = fgDark;
-                icon_tools_colorpicker.ForeColor = fgDark;
-                icon_tools_colorpicker.BackColor = Color.FromArgb(50, 50, 50);
-
-                icon_tools_screenrecorder.IconColor = fgDark;
-                icon_tools_screenrecorder.ForeColor = fgDark;
-                icon_tools_screenrecorder.BackColor = Color.FromArgb(50, 50, 50);
-
-                icon_desktop.IconColor = fgDark;
-                icon_desktop.ForeColor = fgDark;
-                icon_desktop.BackColor = bgDark;
-
-                panel_menu_desktop.BackColor = Color.FromArgb(50, 50, 50);
-
-                var desktopBtnsDark = new[] { icon_desktop_cpu, icon_desktop_gpu, icon_desktop_ram, icon_desktop_network, icon_desktop_disks, icon_desktop_usb, icon_desktop_motherboard, icon_desktop_extras };
-                foreach (var b in desktopBtnsDark)
-                {
-                    b.IconColor = fgDark;
-                    b.ForeColor = fgDark;
-                    b.BackColor = Color.FromArgb(50, 50, 50);
-                }
-
-                icon_profile.IconColor = fgDark;
-                icon_profile.ForeColor = fgDark;
-                icon_profile.BackColor = bgDark;
-
-                icon_setting.IconColor = fgDark;
-                icon_setting.ForeColor = fgDark;
-                icon_setting.BackColor = bgDark;
-
-                panel1.BackColor = Color.FromArgb(40, 40, 40);
-                panelLogo.BackColor = Color.FromArgb(40, 40, 40);
-                if (_pnlScrollTrack != null) _pnlScrollTrack.BackColor = Color.FromArgb(32, 32, 32);
-                if (_pnlScrollThumb != null) _pnlScrollThumb.BackColor = Color.FromArgb(70, 70, 70);
-
-            }
+            var themedLogo = Master.Controls.PanelTheme.IsDark ? _logoWhite : _logoDark;
+            if (themedLogo != null) pictureBox1.Image = themedLogo;
+            Master.Controls.PanelTheme.Apply(this);
+            if (_pnlScrollTrack != null) _pnlScrollTrack.BackColor = Master.Controls.PanelTheme.Surface;
+            if (_pnlScrollThumb != null) _pnlScrollThumb.BackColor = Master.Controls.PanelTheme.Scrollbar;
         }
 
         #endregion
@@ -673,7 +603,7 @@ namespace Master
                 _toolsPopup.SetAnchorControl(icon_tools);
             }
 
-            Point pt = icon_tools.PointToScreen(new Point(icon_tools.Width + 2, 0));
+            Point pt = icon_tools.PointToScreen(new Point(icon_tools.Width + 1, 0));
             bool isDark = Master.biblioteca.DayNight == 1;
             _toolsPopup.ShowAt(pt, isDark, Master.biblioteca.borderColor);
         }
@@ -691,7 +621,7 @@ namespace Master
                 _systemPopup.SetAnchorControl(icon_system);
             }
 
-            Point pt = icon_system.PointToScreen(new Point(icon_system.Width + 2, 0));
+            Point pt = icon_system.PointToScreen(new Point(icon_system.Width + 1, 0));
             bool isDark = Master.biblioteca.DayNight == 1;
             _systemPopup.ShowAt(pt, isDark, Master.biblioteca.borderColor);
         }
@@ -709,7 +639,7 @@ namespace Master
                 _desktopPopup.SetAnchorControl(icon_desktop);
             }
 
-            Point pt = icon_desktop.PointToScreen(new Point(icon_desktop.Width + 2, 0));
+            Point pt = icon_desktop.PointToScreen(new Point(icon_desktop.Width + 1, 0));
             bool isDark = Master.biblioteca.DayNight == 1;
             _desktopPopup.ShowAt(pt, isDark, Master.biblioteca.borderColor);
         }

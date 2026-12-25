@@ -1,0 +1,6 @@
+LibreHardwareMonitorLib 0.9.6 (.NET 10), distributed unmodified under MPL 2.0.
+Release and corresponding source: https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases/tag/v0.9.6
+Archive SHA-256: 29739C4959B01B348FDDAD87664066634BCFD4F46E9BF41E4E916C318BCFDB99
+
+The library includes PawnIO modules with their own LGPL 2.1 license.
+Module source and notices: https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/tree/v0.9.6/LibreHardwareMonitorLib/Resources/PawnIo

@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "c:\\Users\\bruno\\Documents\\[C# - Projects]\\PR Performance\\Master\\Master.csproj": {}
+    "C:\\Users\\bruno\\Documents\\[C# - Projects]\\PR Performance\\Master\\Master.csproj": {}
   },
   "projects": {
-    "c:\\Users\\bruno\\Documents\\[C# - Projects]\\PR Performance\\Master\\Master.csproj": {
+    "C:\\Users\\bruno\\Documents\\[C# - Projects]\\PR Performance\\Master\\Master.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "c:\\Users\\bruno\\Documents\\[C# - Projects]\\PR Performance\\Master\\Master.csproj",
+        "projectUniqueName": "C:\\Users\\bruno\\Documents\\[C# - Projects]\\PR Performance\\Master\\Master.csproj",
         "projectName": "PR-PerformanceControl",
-        "projectPath": "c:\\Users\\bruno\\Documents\\[C# - Projects]\\PR Performance\\Master\\Master.csproj",
+        "projectPath": "C:\\Users\\bruno\\Documents\\[C# - Projects]\\PR Performance\\Master\\Master.csproj",
         "packagesPath": "C:\\Users\\bruno\\.nuget\\packages\\",
-        "outputPath": "c:\\Users\\bruno\\Documents\\[C# - Projects]\\PR Performance\\Master\\obj\\",
+        "outputPath": "C:\\Users\\bruno\\Documents\\[C# - Projects]\\PR Performance\\Master\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\bruno\\AppData\\Roaming\\NuGet\\NuGet.Config",
@@ -37,7 +37,7 @@
           ]
         },
         "restoreAuditProperties": {
-          "enableAudit": "true",
+          "enableAudit": "false",
           "auditLevel": "low",
           "auditMode": "all"
         },

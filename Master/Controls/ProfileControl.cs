@@ -38,13 +38,11 @@ namespace Master.Controls
         private Label _lblVisualTitle;
         private Label _lblVisualDetails;
 
-        public event Action<UserProfile>? OnProfileApplied;
-
         public ProfileControl()
         {
             InitializeComponents();
             ProfileManagerService.OnProfilesChanged += RefreshProfileList;
-            ProfileManagerService.OnProfileApplied += (p) => RefreshSummary();
+            ProfileManagerService.OnProfileApplied += SelectActiveProfile;
             RefreshProfileList();
             ApplyTheme(Master.biblioteca.DayNight == 1);
         }
@@ -361,10 +359,12 @@ namespace Master.Controls
             this.ResumeLayout(false);
         }
 
-        public void RefreshProfileList()
-        {
-            var selectedId = (_cmbProfiles.SelectedItem as ProfileComboItem)?.Id ?? ProfileManagerService.ActiveProfileId;
+        public void RefreshProfileList() => RefreshProfileList((_cmbProfiles.SelectedItem as ProfileComboItem)?.Id ?? ProfileManagerService.ActiveProfileId);
 
+        private void SelectActiveProfile(UserProfile profile) => RefreshProfileList(profile.Id);
+
+        private void RefreshProfileList(string selectedId)
+        {
             _cmbProfiles.Items.Clear();
             foreach (var profile in ProfileManagerService.Profiles)
             {
@@ -401,7 +401,7 @@ namespace Master.Controls
 
             bool isActive = profile.Id == ProfileManagerService.ActiveProfileId;
             _lblSummaryName.Text = isActive ? $"★ {profile.Name} [ATIVO]" : profile.Name;
-            _lblSummaryName.ForeColor = isActive ? Color.FromArgb(0, 220, 140) : Color.FromArgb(200, 200, 200);
+            _lblSummaryName.ForeColor = PanelTheme.Text;
             _lblSummaryUpdated.Text = $"Modificado: {profile.UpdatedAt:dd/MM/yyyy HH:mm}";
             _lblSummaryDesc.Text = string.IsNullOrWhiteSpace(profile.Description) ? "Preset personalizado com configurações salvas." : profile.Description;
 
@@ -423,8 +423,6 @@ namespace Master.Controls
             {
                 var profile = ProfileManagerService.GetActiveProfile();
                 Master.biblioteca.Notification("success", "Perfil Carregado", $"O perfil '{profile?.Name}' foi aplicado com sucesso!");
-                RefreshProfileList();
-                OnProfileApplied?.Invoke(profile!);
             }
         }
 
@@ -452,9 +450,17 @@ namespace Master.Controls
                 var created = ProfileManagerService.CreateProfile(profileName);
                 ProfileManagerService.ApplyProfile(created.Id);
                 Master.biblioteca.Notification("success", "Perfil Criado", $"Perfil '{created.Name}' criado e ativado!");
-                RefreshProfileList();
-                OnProfileApplied?.Invoke(created);
             }
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                ProfileManagerService.OnProfilesChanged -= RefreshProfileList;
+                ProfileManagerService.OnProfileApplied -= SelectActiveProfile;
+            }
+            base.Dispose(disposing);
         }
 
         private void DuplicateSelectedProfile()
@@ -545,24 +551,8 @@ namespace Master.Controls
 
         public void ApplyTheme(bool isDark)
         {
-            Color bg = isDark ? Color.FromArgb(18, 20, 24) : Color.FromArgb(240, 242, 246);
-            Color fg = isDark ? Color.White : Color.FromArgb(20, 25, 35);
-            Color secFg = isDark ? Color.FromArgb(180, 180, 180) : Color.FromArgb(70, 75, 85);
-            Color boxBg = isDark ? Color.FromArgb(30, 32, 38) : Color.White;
-
-            this.BackColor = bg;
-            _lblHeaderTitle.ForeColor = fg;
-            _grpSelector.ForeColor = secFg;
-            _grpSummary.ForeColor = secFg;
-            _lblSelectPrompt.ForeColor = fg;
-
-            _cmbProfiles.BackColor = boxBg;
-            _cmbProfiles.ForeColor = fg;
-
-            _lblVideoDetails.ForeColor = secFg;
-            _lblAudioDetails.ForeColor = secFg;
-            _lblHudDetails.ForeColor = secFg;
-            _lblVisualDetails.ForeColor = secFg;
+            BackColor = PanelTheme.Form;
+            PanelTheme.Apply(this);
         }
 
         public void ApplyLanguage()

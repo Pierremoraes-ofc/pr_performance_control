@@ -14,6 +14,7 @@ namespace Master.Controls
     public class DesktopCategoryControl : UserControl
     {
         private string _category = "CPU";
+        private readonly ToolTip _widgetActionsTip = new();
 
         // Seletor de Abas no Topo: 0 = Presets Rápidos, 1 = Construtor de Gráficos, 2 = Widgets Criados
         private int _activeTab = 0;
@@ -55,6 +56,23 @@ namespace Master.Controls
         {
             this.DoubleBuffered = true;
             InitializeComponent();
+            DesktopHudManager.WidgetLayersChanged += OnWidgetLayersChanged;
+        }
+
+        private void OnWidgetLayersChanged()
+        {
+            if (_activeTab != 2 || !Visible || !IsHandleCreated || IsDisposed) return;
+            BeginInvoke(() => { if (!IsDisposed && _activeTab == 2) RefreshWidgetsList(); });
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                DesktopHudManager.WidgetLayersChanged -= OnWidgetLayersChanged;
+                _widgetActionsTip.Dispose();
+            }
+            base.Dispose(disposing);
         }
 
         private void InitializeComponent()
@@ -160,7 +178,7 @@ namespace Master.Controls
             // C. Widgets Criados no Desktop
             _grpWidgets = new GroupBox
             {
-                Text = "Widgets Criados no Desktop (Arraste para posicionar)",
+                Text = "Widgets Criados no Desktop (⠿ ordena a camada)",
                 Font = new Font("Segoe UI", 9f, FontStyle.Bold),
                 ForeColor = Master.biblioteca.borderColor,
                 Size = new Size(490, 220),
@@ -361,31 +379,9 @@ namespace Master.Controls
 
         private void UpdateTabButtonsStyle()
         {
-            Color activeBg = Master.biblioteca.borderColor;
-            Color inactiveBg = Master.biblioteca.DayNight == 1 ? Color.FromArgb(48, 48, 52) : Color.FromArgb(210, 210, 215);
-            Color activeFg = Color.White;
-            Color inactiveFg = Master.biblioteca.DayNight == 1 ? Color.LightGray : Color.FromArgb(60, 60, 60);
-
-            if (_btnTabPresets != null)
-            {
-                _btnTabPresets.BackColor = (_activeTab == 0) ? activeBg : inactiveBg;
-                _btnTabPresets.ForeColor = (_activeTab == 0) ? activeFg : inactiveFg;
-                _btnTabPresets.Font = new Font("Segoe UI", 8.5f, (_activeTab == 0) ? FontStyle.Bold : FontStyle.Regular);
-            }
-
-            if (_btnTabBuilder != null)
-            {
-                _btnTabBuilder.BackColor = (_activeTab == 1) ? activeBg : inactiveBg;
-                _btnTabBuilder.ForeColor = (_activeTab == 1) ? activeFg : inactiveFg;
-                _btnTabBuilder.Font = new Font("Segoe UI", 8.5f, (_activeTab == 1) ? FontStyle.Bold : FontStyle.Regular);
-            }
-
-            if (_btnTabWidgets != null)
-            {
-                _btnTabWidgets.BackColor = (_activeTab == 2) ? activeBg : inactiveBg;
-                _btnTabWidgets.ForeColor = (_activeTab == 2) ? activeFg : inactiveFg;
-                _btnTabWidgets.Font = new Font("Segoe UI", 8.5f, (_activeTab == 2) ? FontStyle.Bold : FontStyle.Regular);
-            }
+            if (_btnTabPresets != null) PanelTheme.StyleButton(_btnTabPresets, _activeTab == 0);
+            if (_btnTabBuilder != null) PanelTheme.StyleButton(_btnTabBuilder, _activeTab == 1);
+            if (_btnTabWidgets != null) PanelTheme.StyleButton(_btnTabWidgets, _activeTab == 2);
         }
 
         private void InitializeCustomBuilder()
@@ -606,37 +602,12 @@ namespace Master.Controls
                     }
                     _pnlShortcuts.Controls.Add(CreateSmallActionBtn("🌡️ Temp", () => SelectFilter(id => id.Contains("temp"))));
                     _pnlShortcuts.Controls.Add(CreateSmallActionBtn("📝 Texto", () => SelectFilter(id => id.StartsWith("cpu_spec_") || id.StartsWith("cpu_socket") || id.StartsWith("cpu_cores_") || id.StartsWith("cpu_clock") || id.StartsWith("cpu_tech") || id.StartsWith("cpu_code") || id.StartsWith("cpu_tdp") || id.Contains("power") || id.Contains("voltage"))));
-                    AddSensorPill("⭐ CPU Total", "cpu_total");
-                    AddSensorPill("⚙️ CPU Serviço", "cpu_service");
-                    AddSensorPill("🌡️ Temp. CPU (°C)", "cpu_temperature");
-                    AddSensorPill("⚡ Consumo CPU (W)", "cpu_power");
-                    AddSensorPill("⚡ Tensão VCore (V)", "cpu_voltage");
-                    for (int i = 0; i < cores; i++)
-                    {
-                        AddSensorPill($"C#{i}", $"cpu_core_{i}");
-                    }
-                    AddSensorPill("📝 Modelo CPU [Texto]", "cpu_spec_name");
-                    AddSensorPill("📝 Socket [Texto]", "cpu_socket");
-                    AddSensorPill("📝 Cores / Threads [Texto]", "cpu_cores_threads");
-                    AddSensorPill("📝 Clock Base [Texto]", "cpu_clock");
-                    AddSensorPill("📝 Litografia [Texto]", "cpu_technology");
-                    AddSensorPill("📝 Codinome [Texto]", "cpu_codename");
-                    AddSensorPill("📝 TDP Máximo [Texto]", "cpu_tdp");
                     break;
 
                 case "GPU":
                     _pnlShortcuts.Controls.Add(CreateSmallActionBtn("Gráficos", () => SelectFilter(id => id == "gpu_usage")));
                     _pnlShortcuts.Controls.Add(CreateSmallActionBtn("🌡️ Temp", () => SelectFilter(id => id.Contains("temp"))));
                     _pnlShortcuts.Controls.Add(CreateSmallActionBtn("📝 Texto", () => SelectFilter(id => id.StartsWith("gpu_") && id != "gpu_usage")));
-                    AddSensorPill("🎮 GPU 3D Engine", "gpu_usage");
-                    AddSensorPill("🌡️ Temp. GPU (°C)", "gpu_temperature");
-                    AddSensorPill("⚡ Consumo GPU (W)", "gpu_power");
-                    AddSensorPill("⚡ Clock GPU (MHz)", "gpu_clock");
-                    AddSensorPill("🌪️ Cooler Fan (%)", "gpu_fan");
-                    AddSensorPill("📝 Placa Gráfica [Texto]", "gpu_name");
-                    AddSensorPill("📝 Versão do Driver [Texto]", "gpu_driver");
-                    AddSensorPill("📝 VRAM Total [Texto]", "gpu_vram");
-                    AddSensorPill("📝 Resolução Atual [Texto]", "gpu_resolution");
                     break;
 
                 case "RAM":
@@ -644,15 +615,6 @@ namespace Master.Controls
                     _pnlShortcuts.Controls.Add(CreateSmallActionBtn("GB", () => SelectFilter(id => id.Contains("gb"))));
                     _pnlShortcuts.Controls.Add(CreateSmallActionBtn("🌡️ Temp", () => SelectFilter(id => id.Contains("temp"))));
                     _pnlShortcuts.Controls.Add(CreateSmallActionBtn("📝 Texto", () => SelectFilter(id => id.StartsWith("ram_type") || id.StartsWith("ram_speed") || id.StartsWith("ram_slots") || id.StartsWith("ram_size") || id.StartsWith("ram_avail") || id.StartsWith("ram_virt"))));
-                    AddSensorPill("📊 Uso da Memória %", "ram_usage_percent");
-                    AddSensorPill("💾 Memória Utilizada (GB)", "ram_used_gb");
-                    AddSensorPill("🌡️ Temp. RAM (°C)", "ram_temperature");
-                    AddSensorPill("💾 RAM Disponível", "ram_available");
-                    AddSensorPill("📄 Memória Virtual / Paging", "ram_virtual");
-                    AddSensorPill("📝 Tipo & Canal [Texto]", "ram_type_channel");
-                    AddSensorPill("📝 Velocidade RAM [Texto]", "ram_speed");
-                    AddSensorPill("📝 Módulos Instalados [Texto]", "ram_slots");
-                    AddSensorPill("📝 Tamanho Total [Texto]", "ram_size");
                     break;
 
                 case "REDE":
@@ -664,22 +626,6 @@ namespace Master.Controls
                     _pnlShortcuts.Controls.Add(CreateSmallActionBtn("🛡️ VPN & Proxy", () => SelectFilter(id => id.Contains("vpn") || id.Contains("proxy"))));
                     _pnlShortcuts.Controls.Add(CreateSmallActionBtn("⬇️ Downloads", () => SelectFilter(id => id.Contains("_down"))));
                     _pnlShortcuts.Controls.Add(CreateSmallActionBtn("⬆️ Uploads", () => SelectFilter(id => id.Contains("_up"))));
-                    AddSensorPill("🌐 Ethernet Download", "net_ethernet_down");
-                    AddSensorPill("🌐 Ethernet Upload", "net_ethernet_up");
-                    AddSensorPill("📡 Wi-Fi Download", "net_wifi_down");
-                    AddSensorPill("📡 Wi-Fi Upload", "net_wifi_up");
-                    AddSensorPill("⚡ Status da Conexão", "net_status");
-                    AddSensorPill("🌐 IP Local (IPv4)", "net_ip_local");
-                    AddSensorPill("🌐 Endereço IPv6", "net_ip_v6");
-                    AddSensorPill("🏠 Localhost (127.0.0.1)", "net_localhost");
-                    AddSensorPill("🔌 Tipo de Conexão", "net_conn_type");
-                    AddSensorPill("🛡️ Status VPN", "net_vpn");
-                    AddSensorPill("🌐 Status Proxy", "net_proxy");
-                    AddSensorPill("🚪 Gateway Padrão", "net_gateway");
-                    AddSensorPill("📡 Servidores DNS", "net_dns");
-                    AddSensorPill("🏷️ Interface Ativa", "net_adapter");
-                    AddSensorPill("🔒 Endereço MAC", "net_mac");
-                    AddSensorPill("🖥️ Nome na Rede (Host)", "net_hostname");
                     break;
 
                 case "DISCOS":
@@ -688,22 +634,6 @@ namespace Master.Controls
                     _pnlShortcuts.Controls.Add(CreateSmallActionBtn("Gravações", () => SelectFilter(id => id.Contains("_write_"))));
                     _pnlShortcuts.Controls.Add(CreateSmallActionBtn("🌡️ Temp & Saúde", () => SelectFilter(id => id.Contains("temp") || id.Contains("health"))));
                     _pnlShortcuts.Controls.Add(CreateSmallActionBtn("Atividade %", () => SelectFilter(id => id.StartsWith("disk_") && !id.Contains("_space_") && !id.Contains("_read_") && !id.Contains("_write_"))));
-                    AddSensorPill("🌡️ Temp. Discos (°C)", "disk_temperature");
-                    AddSensorPill("🛡️ Saúde SMART (%)", "disk_health");
-                    try
-                    {
-                        var drives = DriveInfo.GetDrives().Where(d => d.IsReady).ToList();
-                        foreach (var d in drives)
-                        {
-                            string dName = d.Name.TrimEnd('\\').Replace(":", "");
-                            string dLabel = string.IsNullOrWhiteSpace(d.VolumeLabel) ? d.Name.TrimEnd('\\') : $"{d.Name.TrimEnd('\\')} [{d.VolumeLabel}]";
-                            AddSensorPill($"💾 {dLabel} Espaço Usado %", $"disk_space_{dName.ToLowerInvariant()}");
-                            AddSensorPill($"📥 {dLabel} Leitura", $"disk_read_{dName.ToLowerInvariant()}");
-                            AddSensorPill($"📤 {dLabel} Gravação", $"disk_write_{dName.ToLowerInvariant()}");
-                            AddSensorPill($"⏱️ {dLabel} Atividade %", $"disk_{dName.ToLowerInvariant()}");
-                        }
-                    }
-                    catch { }
                     break;
 
                 case "USB":
@@ -711,23 +641,6 @@ namespace Master.Controls
                     _pnlShortcuts.Controls.Add(CreateSmallActionBtn("Transferência", () => SelectFilter(id => id.Contains("_transfer_"))));
                     _pnlShortcuts.Controls.Add(CreateSmallActionBtn("Leituras", () => SelectFilter(id => id.Contains("_read_"))));
                     _pnlShortcuts.Controls.Add(CreateSmallActionBtn("Gravações", () => SelectFilter(id => id.Contains("_write_"))));
-                    var usbs = DesktopHudManager.GetUsbDrives();
-                    if (usbs.Count > 0)
-                    {
-                        foreach (var u in usbs)
-                        {
-                            string uName = u.Name.TrimEnd('\\').Replace(":", "");
-                            string uLabel = string.IsNullOrWhiteSpace(u.VolumeLabel) ? u.Name.TrimEnd('\\') : $"{u.Name.TrimEnd('\\')} [{u.VolumeLabel}]";
-                            AddSensorPill($"💾 {uLabel} Espaço Usado %", $"usb_space_{uName.ToLowerInvariant()}");
-                            AddSensorPill($"⚡ {uLabel} Transferência", $"usb_transfer_{uName.ToLowerInvariant()}");
-                            AddSensorPill($"📥 {uLabel} Leitura", $"usb_read_{uName.ToLowerInvariant()}");
-                            AddSensorPill($"📤 {uLabel} Gravação", $"usb_write_{uName.ToLowerInvariant()}");
-                        }
-                    }
-                    else
-                    {
-                        AddSensorPill("⚠️ Nenhum USB conectado no momento", "none");
-                    }
                     break;
 
                 case "MOTHERBOARD":
@@ -737,22 +650,6 @@ namespace Master.Controls
                     _pnlShortcuts.Controls.Add(CreateSmallActionBtn("PCIe / GPU", () => SelectFilter(id => id.Contains("gpu_bus") || id.Contains("pcie"))));
                     _pnlShortcuts.Controls.Add(CreateSmallActionBtn("Sistema", () => SelectFilter(id => id.StartsWith("os_"))));
 
-                    AddSensorPill("🌡️ Temp. Placa-Mãe (°C)", "mobo_temperature");
-                    AddSensorPill("🌪️ Fan CPU Cooler (RPM)", "mobo_fan_cpu");
-                    AddSensorPill("🌪️ Fan Gabinete (RPM)", "mobo_fan_sys");
-                    AddSensorPill("⚡ Tensão VCore (V)", "mobo_vcore");
-                    AddSensorPill("🏷️ Fabricante [Texto]", "mobo_manufacturer");
-                    AddSensorPill("🏷️ Modelo Placa-Mãe [Texto]", "mobo_model");
-                    AddSensorPill("🏷️ Chipset [Texto]", "mobo_chipset");
-                    AddSensorPill("🏷️ Southbridge [Texto]", "mobo_southbridge");
-                    AddSensorPill("🏷️ Versão BIOS [Texto]", "mobo_bios_version");
-                    AddSensorPill("🏷️ Data da BIOS [Texto]", "mobo_bios_date");
-                    AddSensorPill("🏷️ Marca da BIOS [Texto]", "mobo_bios_brand");
-                    AddSensorPill("🏷️ Interface GPU [Texto]", "mobo_gpu_bus");
-                    AddSensorPill("🏷️ Link PCIe Atual [Texto]", "mobo_pcie_link");
-                    AddSensorPill("🏷️ Barramento Specs [Texto]", "mobo_bus_specs");
-                    AddSensorPill("🖥️ Sistema Operacional [Texto]", "os_caption");
-                    AddSensorPill("⏱️ Tempo de Atividade [Texto]", "os_uptime");
                     break;
 
                 case "EXTRAS":
@@ -763,25 +660,13 @@ namespace Master.Controls
                     _pnlShortcuts.Controls.Add(CreateSmallActionBtn("⛅ Clima", () => SelectFilter(id => id == "extras_weather")));
                     _pnlShortcuts.Controls.Add(CreateSmallActionBtn("📋 Atalhos", () => SelectFilter(id => id == "extras_notes")));
                     _pnlShortcuts.Controls.Add(CreateSmallActionBtn("🏷️ Logo PR", () => SelectFilter(id => id == "extras_ascii_logo")));
-                    AddSensorPill("⏰ Hora (HH:mm / HH:mm:ss)", "extras_time");
-                    AddSensorPill("📅 Dia da Semana (Segunda-feira)", "extras_dayofweek");
-                    AddSensorPill("📆 Data Completa (20 de novembro)", "extras_date");
-                    AddSensorPill("🗓️ Calendário do Mês", "extras_calendar");
-                    AddSensorPill("⛅ Previsão do Tempo (Multi-Dias)", "extras_weather");
-                    AddSensorPill("📋 Atalhos & Comandos (Cheat Sheet)", "extras_notes");
-                    AddSensorPill("🏷️ Logo PR Performance (ASCII Neofetch)", "extras_ascii_logo");
                     break;
 
-                default:
-                    var regSensors = HardwareMonitorService.Instance.RegisteredSensors
-                        .Where(s => string.Equals(s.Category, _category, StringComparison.OrdinalIgnoreCase))
-                        .ToList();
-                    foreach (var s in regSensors)
-                    {
-                        AddSensorPill(s.Name, s.Id);
-                    }
-                    break;
             }
+
+            foreach (var sensor in HudSensorCatalog.ForCategory(_category))
+                AddSensorPill(sensor.Label, sensor.Id);
+
 
             _lblSelectedCount = new Label
             {
@@ -803,18 +688,17 @@ namespace Master.Controls
         {
             foreach (var chk in _sensorCheckboxes)
             {
-                string sId = chk.Tag?.ToString() ?? "";
-                chk.Checked = predicate(sId);
+                string sId = chk.Name;
+                chk.Checked = chk.Enabled && predicate(sId);
             }
             UpdateSelectedCountLabel();
         }
 
         private void AddSensorPill(string label, string sensorId)
         {
-            var chk = new CheckBox
+            var chk = new Master.Controls.ThemedCheckBox
             {
                 Text = label,
-                Tag = sensorId,
                 Appearance = Appearance.Button,
                 FlatStyle = FlatStyle.Flat,
                 AutoSize = true,
@@ -828,20 +712,13 @@ namespace Master.Controls
             chk.FlatAppearance.BorderSize = 1;
             chk.FlatAppearance.BorderColor = Color.FromArgb(70, 70, 70);
 
-            chk.CheckedChanged += (s, e) =>
+            chk.Tag = "theme-fixed";
+            chk.Name = sensorId;
+            chk.Enabled = sensorId != "none";
+            StyleSensorChoice(chk);
+            chk.CheckedChanged += (_, _) =>
             {
-                if (chk.Checked)
-                {
-                    chk.BackColor = Color.FromArgb(0, 130, 65);
-                    chk.ForeColor = Color.White;
-                    chk.FlatAppearance.BorderColor = Master.biblioteca.borderColor;
-                }
-                else
-                {
-                    chk.BackColor = Color.FromArgb(48, 48, 48);
-                    chk.ForeColor = Color.LightGray;
-                    chk.FlatAppearance.BorderColor = Color.FromArgb(70, 70, 70);
-                }
+                StyleSensorChoice(chk);
                 UpdateSelectedCountLabel();
             };
 
@@ -852,7 +729,7 @@ namespace Master.Controls
         private void SetAllChecked(bool isChecked)
         {
             foreach (var chk in _sensorCheckboxes)
-                chk.Checked = isChecked;
+                chk.Checked = chk.Enabled && isChecked;
             UpdateSelectedCountLabel();
         }
 
@@ -860,7 +737,7 @@ namespace Master.Controls
         {
             foreach (var chk in _sensorCheckboxes)
             {
-                string sId = chk.Tag?.ToString() ?? "";
+                string sId = chk.Name;
                 if (sId.StartsWith("cpu_core_") && int.TryParse(sId.Substring(9), out int coreNum))
                 {
                     chk.Checked = (coreNum >= startCore && coreNum <= endCore);
@@ -877,7 +754,7 @@ namespace Master.Controls
         {
             foreach (var chk in _sensorCheckboxes)
             {
-                string sId = chk.Tag?.ToString() ?? "";
+                string sId = chk.Name;
                 chk.Checked = (sId == "cpu_total" || sId == "cpu_service");
             }
             UpdateSelectedCountLabel();
@@ -886,8 +763,8 @@ namespace Master.Controls
         private List<string> GetSelectedSensorIds()
         {
             return _sensorCheckboxes
-                .Where(c => c.Checked && c.Tag != null)
-                .Select(c => c.Tag!.ToString()!)
+                .Where(c => c.Checked && c.Enabled)
+                .Select(c => c.Name)
                 .ToList();
         }
 
@@ -996,6 +873,8 @@ namespace Master.Controls
             {
                 case "CPU":
                     int cores = HardwareMonitorService.Instance.ProcessorCount;
+                    AddPresetButton("Ventoinha CPU (RPM)", () =>
+                        DesktopHudManager.CreateCustomWidget("Ventoinha CPU", "CPU", ["cpu_fan"], HudGraphStyle.TextTableConky));
                     AddPresetButton("⚡ CPU Total + Serviço", () => DesktopHudManager.ApplyCpuPresetTotalAndService());
                     AddPresetButton("⚡ Apenas CPU Total", () => DesktopHudManager.ApplyCpuPresetTotalOnly());
                     AddPresetButton("⚡ Apenas CPU de Serviço", () => DesktopHudManager.ApplyCpuPresetServiceOnly());
@@ -1103,6 +982,8 @@ namespace Master.Controls
                     break;
 
                 case "GPU":
+                    AddPresetButton("Ventoinha GPU (RPM)", () =>
+                        DesktopHudManager.CreateCustomWidget("Ventoinha GPU", "GPU", ["gpu_fan"], HudGraphStyle.TextTableConky));
                     AddPresetButton("🎮 Ativar Monitor de GPU 3D", () =>
                     {
                         var wGpu = new HudWidgetConfig
@@ -1132,6 +1013,23 @@ namespace Master.Controls
                     break;
 
                 case "EXTRAS":
+                    AddPresetButton("Nota de terminal", () =>
+                    {
+                        var widget = DesktopHudManager.CreateTerminalNote();
+                        Master.MasterForm.FormMaster?.SetWidgetEditorVisible(true, widget, RefreshWidgetsList);
+                    });
+                    AddPresetButton("Barra Wave", () =>
+                    {
+                        var widget = DesktopHudManager.CreateAudioWaveWidget();
+                        Master.MasterForm.FormMaster?.SetWidgetEditorVisible(true, widget, RefreshWidgetsList);
+                    });
+                    AddPresetButton("Media Player", () =>
+                    {
+                        var widget = DesktopHudManager.CreateMediaPlayerWidget();
+                        Master.MasterForm.FormMaster?.SetWidgetEditorVisible(true, widget, RefreshWidgetsList);
+                    });
+                    AddPresetButton("Relógio analógico", DesktopHudManager.ApplyExtrasPresetAnalogClock);
+                    AddPresetButton("Criar painel decorativo", DesktopHudManager.ApplyExtrasPresetDecorativePanel);
                     AddPresetButton("⏰ Apenas Hora", () => DesktopHudManager.ApplyExtrasPresetTimeOnly());
                     AddPresetButton("📅 Apenas Data Completa", () => DesktopHudManager.ApplyExtrasPresetDateOnly());
                     AddPresetButton("⏰ Hora + Data Completa", () => DesktopHudManager.ApplyExtrasPresetDateTime());
@@ -1175,9 +1073,11 @@ namespace Master.Controls
 
         public void RefreshWidgetsList()
         {
-            _flpWidgetsList.Controls.Clear();
+            _widgetActionsTip.RemoveAll();
+            foreach (var control in _flpWidgetsList.Controls.Cast<Control>().ToArray())
+                control.Dispose();
 
-            var list = JsonConfigService.Settings.HudWidgets
+            var list = DesktopHudManager.GetWidgetLayers()
                 .Where(w => string.Equals(w.Category, _category, StringComparison.OrdinalIgnoreCase)
                          || (_category.Equals("REDE", StringComparison.OrdinalIgnoreCase) && (w.Category.Equals("Wi-Fi", StringComparison.OrdinalIgnoreCase) || w.Category.Equals("Ethernet", StringComparison.OrdinalIgnoreCase))))
                 .ToList();
@@ -1206,6 +1106,7 @@ namespace Master.Controls
             {
                 var card = CreateWidgetCard(w);
                 _flpWidgetsList.Controls.Add(card);
+                PanelTheme.Apply(card);
             }
 
             Relayout();
@@ -1222,26 +1123,40 @@ namespace Master.Controls
                 BackColor = Color.FromArgb(48, 48, 48)
             };
 
+            var orderGrip = new Label
+            {
+                Text = "⠿", AccessibleName = "Selecionar ou arrastar camada",
+                Bounds = new Rectangle(4, 12, 17, 21), Cursor = Cursors.SizeAll
+            };
+            WidgetLayerDrag.UseSource(orderGrip, _ => [widget.Id]);
+            WidgetLayerDrag.UseTarget(card, point => (widget.Id, point.Y >= card.Height / 2));
+            card.Controls.Add(orderGrip);
+
             // Painel de Ações à Direita (Editar e Excluir) fixo e sem sobreposição
             var pnlActions = new Panel
             {
                 Dock = DockStyle.Right,
-                Width = 118,
+                Width = 72,
                 Height = 44,
                 BackColor = Color.Transparent
             };
 
-            var btnEdit = new Button
+            var btnEdit = new IconButton
             {
-                Text = "Editar",
+                AccessibleName = "Editar widget",
+                IconChar = IconChar.Pen,
+                IconColor = Color.FromArgb(0, 220, 255),
+                IconSize = 13,
+                ImageAlign = ContentAlignment.MiddleCenter,
                 Location = new Point(4, 9),
-                Size = new Size(52, 26),
+                Size = new Size(30, 26),
                 FlatStyle = FlatStyle.Flat,
                 ForeColor = Color.FromArgb(0, 220, 255),
                 Font = new Font("Segoe UI", 8f, FontStyle.Bold),
                 Cursor = Cursors.Hand,
                 BackColor = Color.FromArgb(35, 50, 60)
             };
+            btnEdit.Tag = "theme-fixed";
             btnEdit.FlatAppearance.BorderSize = 1;
             btnEdit.FlatAppearance.BorderColor = Color.FromArgb(0, 150, 180);
             btnEdit.Click += (s, e) =>
@@ -1251,19 +1166,25 @@ namespace Master.Controls
                     RefreshWidgetsList();
                 });
             };
+            _widgetActionsTip.SetToolTip(btnEdit, btnEdit.AccessibleName);
             pnlActions.Controls.Add(btnEdit);
 
-            var btnDel = new Button
+            var btnDel = new IconButton
             {
-                Text = "Excluir",
-                Location = new Point(60, 9),
-                Size = new Size(52, 26),
+                AccessibleName = "Excluir widget",
+                IconChar = IconChar.TrashAlt,
+                IconColor = Color.FromArgb(255, 90, 90),
+                IconSize = 13,
+                ImageAlign = ContentAlignment.MiddleCenter,
+                Location = new Point(38, 9),
+                Size = new Size(30, 26),
                 FlatStyle = FlatStyle.Flat,
                 ForeColor = Color.FromArgb(255, 90, 90),
                 Font = new Font("Segoe UI", 8f),
                 Cursor = Cursors.Hand,
                 BackColor = Color.FromArgb(50, 35, 35)
             };
+            btnDel.Tag = "theme-fixed";
             btnDel.FlatAppearance.BorderSize = 1;
             btnDel.FlatAppearance.BorderColor = Color.FromArgb(120, 50, 50);
             btnDel.Click += (s, e) =>
@@ -1271,22 +1192,19 @@ namespace Master.Controls
                 DesktopHudManager.DeleteWidget(widget.Id);
                 RefreshWidgetsList();
             };
+            _widgetActionsTip.SetToolTip(btnDel, btnDel.AccessibleName);
             pnlActions.Controls.Add(btnDel);
 
             card.Controls.Add(pnlActions);
 
             // Espaço restante para os checkboxes sem encavalar no botão Editar
-            int availableW = Math.Max(240, cardW - 124);
-            int titleW = Math.Max(80, availableW - 188);
-
-            var chkActive = new CheckBox
+            var chkActive = new Master.Controls.ThemedCheckBox
             {
                 Text = widget.Title,
                 Checked = widget.IsEnabled,
                 ForeColor = Color.White,
                 Font = new Font("Segoe UI", 8.5f, FontStyle.Bold),
-                Location = new Point(6, 11),
-                Width = titleW,
+                Location = new Point(22, 11),
                 AutoEllipsis = true,
                 Cursor = Cursors.Hand
             };
@@ -1299,7 +1217,7 @@ namespace Master.Controls
             card.Controls.Add(chkActive);
 
             int curX = chkActive.Right + 2;
-            var chkReversed = new CheckBox
+            var chkReversed = new Master.Controls.ThemedCheckBox
             {
                 Text = "Inverter",
                 Checked = widget.IsReversed,
@@ -1319,7 +1237,7 @@ namespace Master.Controls
             card.Controls.Add(chkReversed);
 
             curX = chkReversed.Right + 2;
-            var chkTopMost = new CheckBox
+            var chkTopMost = new Master.Controls.ThemedCheckBox
             {
                 Text = "Topo",
                 Checked = widget.IsTopMost,
@@ -1339,11 +1257,11 @@ namespace Master.Controls
             card.Controls.Add(chkTopMost);
 
             curX = chkTopMost.Right + 2;
-            var chkFrozen = new CheckBox
+            var chkFrozen = new Master.Controls.ThemedCheckBox
             {
                 Text = "❄️ Congelar",
                 Checked = widget.IsFrozen,
-                ForeColor = widget.IsFrozen ? Color.FromArgb(100, 220, 255) : Color.Silver,
+                ForeColor = PanelTheme.Text,
                 Font = new Font("Segoe UI", 8f),
                 Location = new Point(curX, 12),
                 Width = 72,
@@ -1352,7 +1270,7 @@ namespace Master.Controls
             chkFrozen.CheckedChanged += (s, e) =>
             {
                 widget.IsFrozen = chkFrozen.Checked;
-                chkFrozen.ForeColor = widget.IsFrozen ? Color.FromArgb(100, 220, 255) : Color.Silver;
+                chkFrozen.ForeColor = PanelTheme.Text;
                 JsonConfigService.SaveSettings();
                 DesktopHudManager.UpdateWidgetFrozen(widget.Id, chkFrozen.Checked);
             };
@@ -1360,10 +1278,9 @@ namespace Master.Controls
 
             void AdjustCardLayout()
             {
-                int curCardW = card.Width;
-                int avail = Math.Max(240, curCardW - 124);
-                int tw = Math.Max(70, avail - 192);
-                chkActive.Width = tw;
+                const int gap = 2;
+                int optionsWidth = chkReversed.Width + chkTopMost.Width + chkFrozen.Width + gap * 4;
+                chkActive.Width = Math.Max(0, card.Width - pnlActions.Width - chkActive.Left - optionsWidth);
                 chkReversed.Location = new Point(chkActive.Right + 2, 12);
                 chkTopMost.Location = new Point(chkReversed.Right + 2, 12);
                 chkFrozen.Location = new Point(chkTopMost.Right + 2, 12);
@@ -1376,43 +1293,25 @@ namespace Master.Controls
             return card;
         }
 
+        private static void StyleSensorChoice(CheckBox sensor)
+        {
+            sensor.BackColor = sensor.Checked ? PanelTheme.Accent : PanelTheme.Button;
+            sensor.ForeColor = PanelTheme.On(sensor.BackColor);
+            sensor.FlatAppearance.BorderColor = PanelTheme.Outline;
+            sensor.FlatAppearance.CheckedBackColor = PanelTheme.Accent;
+            sensor.FlatAppearance.MouseOverBackColor = PanelTheme.Mix(sensor.BackColor, sensor.ForeColor, .12f);
+        }
+
         public void ApplyTheme()
         {
             if (_pnlScrollContainer == null) return;
-            bool isDark = Master.biblioteca.DayNight == 1;
-            Color bg = isDark ? Color.FromArgb(40, 40, 40) : Color.FromArgb(224, 224, 224);
-            Color fg = isDark ? Color.White : Color.Black;
-            Color border = Master.biblioteca.borderColor;
-
-            this.BackColor = bg;
-            _pnlScrollContainer.BackColor = bg;
-
-            if (_grpPresets != null) _grpPresets.ForeColor = border;
-            if (_grpCustomBuilder != null) _grpCustomBuilder.ForeColor = border;
-            if (_grpWidgets != null) _grpWidgets.ForeColor = border;
+            BackColor = PanelTheme.Form;
+            ForeColor = PanelTheme.Text;
+            PanelTheme.Apply(this);
             UpdateTabButtonsStyle();
-
-            if (_pnlScrollTrack != null) _pnlScrollTrack.BackColor = isDark ? Color.FromArgb(32, 32, 32) : Color.FromArgb(215, 215, 215);
-            if (_pnlScrollThumb != null) _pnlScrollThumb.BackColor = isDark ? Color.FromArgb(70, 70, 70) : Color.FromArgb(170, 170, 170);
-
-            if (_txtCustomTitle != null)
-            {
-                _txtCustomTitle.BackColor = isDark ? Color.FromArgb(50, 50, 50) : Color.White;
-                _txtCustomTitle.ForeColor = fg;
-            }
-
-            if (_flpPresetButtons != null)
-            {
-                foreach (Control c in _flpPresetButtons.Controls)
-                {
-                    if (c is Button b)
-                    {
-                        b.ForeColor = fg;
-                        b.BackColor = isDark ? Color.FromArgb(50, 50, 50) : Color.FromArgb(210, 210, 210);
-                        b.FlatAppearance.BorderColor = border;
-                    }
-                }
-            }
+            if (_pnlScrollTrack != null) _pnlScrollTrack.BackColor = PanelTheme.Surface;
+            if (_pnlScrollThumb != null) _pnlScrollThumb.BackColor = PanelTheme.Scrollbar;
+            foreach (var sensor in _sensorCheckboxes) StyleSensorChoice(sensor);
         }
     }
 }

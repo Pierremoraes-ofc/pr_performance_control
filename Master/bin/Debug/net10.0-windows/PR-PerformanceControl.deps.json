@@ -11,7 +11,8 @@
           "FontAwesome.Sharp": "6.6.0",
           "NAudio": "3.3.0",
           "SharpAvi": "3.0.1",
-          "System.Management": "11.0.0"
+          "System.Management": "11.0.0",
+          "LibreHardwareMonitorLib": "0.9.6.0"
         },
         "runtime": {
           "PR-PerformanceControl.dll": {}
@@ -126,6 +127,14 @@
             "fileVersion": "9.0.24.52809"
           }
         }
+      },
+      "LibreHardwareMonitorLib/0.9.6.0": {
+        "runtime": {
+          "LibreHardwareMonitorLib.dll": {
+            "assemblyVersion": "0.9.6.0",
+            "fileVersion": "0.9.6.0"
+          }
+        }
       }
     }
   },
@@ -204,6 +213,11 @@
       "sha512": "sha512-hyJB4UlpAi19Xr9AXzu2NuagKC4lPfHObNMEAA0HmqFz2rX7wKgzeYzO/jM/eBHDhnUGFFEjk5cOoJaxqg5J4A==",
       "path": "system.numerics.tensors/9.0.0",
       "hashPath": "system.numerics.tensors.9.0.0.nupkg.sha512"
+    },
+    "LibreHardwareMonitorLib/0.9.6.0": {
+      "type": "reference",
+      "serviceable": false,
+      "sha512": ""
     }
   }
 }

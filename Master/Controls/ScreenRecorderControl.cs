@@ -12,13 +12,12 @@ using System.Windows.Forms;
 using FontAwesome.Sharp;
 using Master.Forms;
 using Master.Services;
-using NAudio.Wave;
 using Path = System.IO.Path;
 using File = System.IO.File;
 
 namespace Master.Controls
 {
-    public class ScreenRecorderControl : UserControl
+    public partial class ScreenRecorderControl : UserControl
     {
         // Top Header
         private IconPictureBox _picHeaderIcon;
@@ -46,7 +45,7 @@ namespace Master.Controls
         private ComboBox _cmbAudioMic;
         private IconButton _btnRefreshAudio;
         private CheckBox _chkSeparateAudio;
-        private Label _lblAudioMixNotice;
+        private Button _btnAudioTracks;
         private IconButton _btnVolumeMixer;
         private IconButton _btnAudioDevices;
 
@@ -354,7 +353,7 @@ namespace Master.Controls
                 Text = "Opções de Áudio (Mixagem Som Jogo/PC + Microfone)"
             };
 
-            _chkAudioLoopback = new CheckBox
+            _chkAudioLoopback = new Master.Controls.ThemedCheckBox
             {
                 Location = new Point(8, 15),
                 Size = new Size(215, 20),
@@ -445,7 +444,7 @@ namespace Master.Controls
             _btnRefreshAudio.FlatAppearance.BorderSize = 0;
             _btnRefreshAudio.Click += (s, e) => RefreshAudioDevices();
 
-            _chkSeparateAudio = new CheckBox
+            _chkSeparateAudio = new Master.Controls.ThemedCheckBox
             {
                 Location = new Point(8, 66),
                 Size = new Size(205, 20),
@@ -454,15 +453,15 @@ namespace Master.Controls
                 Cursor = Cursors.Hand
             };
 
-            _lblAudioMixNotice = new Label
+            _btnAudioTracks = new Button
             {
-                Location = new Point(218, 67),
-                Size = new Size(278, 18),
-                Font = new Font("Segoe UI", 7.5F, FontStyle.Italic),
-                ForeColor = Color.FromArgb(0, 220, 130),
-                Text = "★ Mix estéreo automático no vídeo (.avi)",
-                TextAlign = ContentAlignment.MiddleRight
+                Location = new Point(356, 64),
+                Size = new Size(140, 23),
+                Font = new Font("Segoe UI", 7.5F, FontStyle.Bold),
+                Text = "Faixas de áudio…",
+                Cursor = Cursors.Hand
             };
+            _btnAudioTracks.Click += (_, _) => ConfigureAudioTracks();
 
             _grpAudio.Controls.Add(_chkAudioLoopback);
             _grpAudio.Controls.Add(_btnVolumeMixer);
@@ -471,7 +470,7 @@ namespace Master.Controls
             _grpAudio.Controls.Add(_cmbAudioMic);
             _grpAudio.Controls.Add(_btnRefreshAudio);
             _grpAudio.Controls.Add(_chkSeparateAudio);
-            _grpAudio.Controls.Add(_lblAudioMixNotice);
+            _grpAudio.Controls.Add(_btnAudioTracks);
 
             // 5. Group Video Options (Separated Source, Window, Resolution, Quality)
             _grpVideo = new GroupBox
@@ -663,7 +662,7 @@ namespace Master.Controls
                     _areaForm.Height = (int)_numHeight.Value;
             };
 
-            _chkHideTaskbar = new CheckBox
+            _chkHideTaskbar = new Master.Controls.ThemedCheckBox
             {
                 Location = new Point(320, 62),
                 Size = new Size(176, 20),
@@ -674,7 +673,7 @@ namespace Master.Controls
             _chkHideTaskbar.CheckedChanged += (s, e) => UpdateSourceBounds();
 
             // Linha 4: Checkboxes
-            _chkCaptureCursor = new CheckBox
+            _chkCaptureCursor = new Master.Controls.ThemedCheckBox
             {
                 Location = new Point(8, 86),
                 Size = new Size(106, 20),
@@ -689,7 +688,7 @@ namespace Master.Controls
                 JsonConfigService.SaveSettings();
             };
 
-            _chkMouseRadar = new CheckBox
+            _chkMouseRadar = new Master.Controls.ThemedCheckBox
             {
                 Location = new Point(116, 86),
                 Size = new Size(122, 20),
@@ -698,6 +697,8 @@ namespace Master.Controls
                 Checked = JsonConfigService.Settings.EnableMouseRadar,
                 Cursor = Cursors.Hand
             };
+            var tipRadar = new ToolTip();
+            tipRadar.SetToolTip(_chkMouseRadar, "Ao pressionar a tecla Ctrl durante uma gravação em andamento, exibe a animação de radar para localizar o cursor na tela");
             _chkMouseRadar.CheckedChanged += (s, e) =>
             {
                 JsonConfigService.Settings.EnableMouseRadar = _chkMouseRadar.Checked;
@@ -705,7 +706,7 @@ namespace Master.Controls
                 JsonConfigService.SaveSettings();
             };
 
-            _chkShowHud = new CheckBox
+            _chkShowHud = new Master.Controls.ThemedCheckBox
             {
                 Location = new Point(242, 86),
                 Size = new Size(105, 20),
@@ -720,7 +721,7 @@ namespace Master.Controls
                 JsonConfigService.SaveSettings();
             };
 
-            _chkMuteNotifications = new CheckBox
+            _chkMuteNotifications = new Master.Controls.ThemedCheckBox
             {
                 Location = new Point(352, 86),
                 Size = new Size(144, 20),
@@ -863,7 +864,7 @@ namespace Master.Controls
 
         public void UpdatePreviewButtonState(bool isVisible)
         {
-            _btnPreviewToggle.IconColor = isVisible ? Color.FromArgb(0, 255, 120) : Color.Gray;
+            _btnPreviewToggle.IconColor = isVisible ? PanelTheme.Accent : PanelTheme.Icon;
             _btnPreviewToggle.Text = isVisible ? "Preview [ON]" : "Preview [OFF]";
         }
 
@@ -892,6 +893,7 @@ namespace Master.Controls
                 _chkAudioLoopback.Checked = JsonConfigService.Settings.RecorderEnableLoopback;
             if (_chkSeparateAudio != null)
                 _chkSeparateAudio.Checked = JsonConfigService.Settings.RecorderSeparateAudio;
+            SelectConfiguredMicrophone();
 
             if (!string.IsNullOrEmpty(JsonConfigService.Settings.RecorderOutputFolder))
                 _txtFolder.Text = JsonConfigService.Settings.RecorderOutputFolder;
@@ -1267,26 +1269,7 @@ namespace Master.Controls
             _chkHideTaskbar.AutoCheck = isScreen;
         }
 
-        public void RefreshAudioDevices()
-        {
-            _cmbAudioMic.Items.Clear();
-            _cmbAudioMic.Items.Add("Nenhum (Desativado)");
-
-            for (int i = 0; i < WaveIn.DeviceCount; i++)
-            {
-                var caps = WaveIn.GetCapabilities(i);
-                _cmbAudioMic.Items.Add(caps.ProductName);
-            }
-
-            if (_cmbAudioMic.Items.Count > 1)
-            {
-                _cmbAudioMic.SelectedIndex = 1;
-            }
-            else
-            {
-                _cmbAudioMic.SelectedIndex = 0;
-            }
-        }
+        public void RefreshAudioDevices() => RefreshMicrophones();
 
         public void ToggleAlwaysOnTop()
         {
@@ -1299,7 +1282,7 @@ namespace Master.Controls
             {
                 MasterForm.FormMaster.TopMost = _isAlwaysOnTop;
             }
-            _btnAlwaysOnTop.BackColor = _isAlwaysOnTop ? Color.FromArgb(0, 150, 80) : Color.Transparent;
+            PanelTheme.StyleButton(_btnAlwaysOnTop, _isAlwaysOnTop);
             _btnAlwaysOnTop.Text = _isAlwaysOnTop ? $"📌 Fixado ({JsonConfigService.Settings.HotkeyAlwaysOnTop})" : $"Fixar Topo ({JsonConfigService.Settings.HotkeyAlwaysOnTop})";
         }
 
@@ -1318,7 +1301,7 @@ namespace Master.Controls
             }
         }
 
-        public void StartRecording()
+        public async void StartRecording()
         {
             if (this.InvokeRequired)
             {
@@ -1326,7 +1309,9 @@ namespace Master.Controls
                 return;
             }
 
-            if (_isRecording) return;
+            if (_isRecording || _startingRecording) return;
+            _startingRecording = true;
+            _btnRec.Enabled = false;
             try
             {
                 string folder = _txtFolder.Text.Trim();
@@ -1342,7 +1327,8 @@ namespace Master.Controls
                 JsonConfigService.Settings.RecorderResolutionPreset = _cmbResolution.Text;
                 JsonConfigService.Settings.RecorderQuality = _cmbQuality.Text;
                 JsonConfigService.Settings.RecorderEnableLoopback = _chkAudioLoopback.Checked;
-                JsonConfigService.Settings.RecorderMicDevice = _cmbAudioMic.Text;
+                JsonConfigService.Settings.RecorderMicDevice = (_cmbAudioMic.SelectedItem as AudioEndpointItem)?.Name ?? _cmbAudioMic.Text;
+                JsonConfigService.Settings.RecorderMicId = (_cmbAudioMic.SelectedItem as AudioEndpointItem)?.Id ?? "";
                 JsonConfigService.Settings.RecorderSeparateAudio = _chkSeparateAudio.Checked;
                 JsonConfigService.Settings.RecorderHideTaskbar = _chkHideTaskbar.Checked;
                 JsonConfigService.Settings.RecorderCaptureCursor = _chkCaptureCursor.Checked;
@@ -1360,10 +1346,12 @@ namespace Master.Controls
                 }
 
                 string filePath = Path.Combine(folder, fileName + ".avi");
-                if (File.Exists(filePath))
+                var audio = ResolveRecordingAudio();
+                var existing = audio.OutputFiles(filePath).Where(File.Exists).ToHashSet(StringComparer.OrdinalIgnoreCase);
+                if (existing.Count > 0)
                 {
                     var res = MessageBox.Show(
-                        $"{fileName}.avi já existe.\nDeseja sobrescrever e iniciar a gravação?",
+                        $"Arquivos existentes:\n{string.Join("\n", existing.Select(path => Path.GetFileName(path)))}\n\nDeseja sobrescrever e iniciar a gravação?",
                         "Aviso",
                         MessageBoxButtons.YesNo,
                         MessageBoxIcon.Question
@@ -1378,25 +1366,24 @@ namespace Master.Controls
                     int.TryParse(string.Concat(qText.Where(char.IsDigit)), out quality);
                 }
 
-                bool enableLoopback = _chkAudioLoopback.Checked;
-                int micIndex = _cmbAudioMic.SelectedIndex - 1; // 0 é "Nenhum", >= 1 é DeviceNumber (SelectedIndex - 1)
 
                 int outputW = (int)_numWidth.Value;
                 int outputH = (int)_numHeight.Value;
                 int x = (int)_numX.Value;
                 int y = (int)_numY.Value;
 
-                _recorder = new Recorder(
+                var recorder = await Recorder.CreateAsync(
                     filePath: filePath,
                     quality: quality,
                     x: x, y: y,
                     width: outputW, height: outputH,
                     captureCursor: _chkCaptureCursor.Checked,
-                    enableLoopback: enableLoopback,
-                    micDeviceIndex: micIndex,
-                    separateAudio: _chkSeparateAudio.Checked,
-                    targetWindowHandle: _selectedWindowHandle
+                    audio: audio,
+                    targetWindowHandle: _selectedWindowHandle,
+                    overwrite: existing
                 );
+                if (IsDisposed || Disposing) { recorder.Dispose(); return; }
+                _recorder = recorder;
 
                 _recorder.OnPeakVolumeChanged += (s, e) =>
                 {
@@ -1404,6 +1391,7 @@ namespace Master.Controls
                 };
 
                 _isRecording = true;
+                MouseRadarService.IsRecordingActive = true;
                 _btnRec.Text = $"■ STOP ({JsonConfigService.Settings.HotkeyStop})";
                 _btnRec.IconColor = Color.White;
                 _btnRec.BackColor = Color.FromArgb(180, 40, 50);
@@ -1411,9 +1399,12 @@ namespace Master.Controls
                 _areaForm?.Hide();
 
                 string videoStr = $"{outputW}x{outputH} ({(quality == 0 ? "Raw" : quality + "%")}{(_chkCaptureCursor.Checked ? ", Cursor" : "")})";
-                string audioStr = (enableLoopback ? "Jogo/PC" : "") +
-                                  (enableLoopback && micIndex >= 0 ? " + " : "") +
-                                  (micIndex >= 0 ? _cmbAudioMic.Text : "");
+                string audioStr = string.Join(" + ", audio.Sources().Select(source => source switch
+                {
+                    RecorderAudioSource.Desktop => "PC",
+                    RecorderAudioSource.Microphone => "Microfone",
+                    _ => "Aplicativo"
+                }));
                 if (string.IsNullOrEmpty(audioStr)) audioStr = "Mudo / Desativado";
 
                 bool isDark = Master.biblioteca.DayNight == 1;
@@ -1441,7 +1432,13 @@ namespace Master.Controls
             }
             catch (Exception ex)
             {
-                Master.biblioteca.Notification("error", "Erro ao Iniciar Gravação", ex.Message);
+                if (_isRecording) StopRecording();
+                Master.biblioteca.Notification("error", "Erro ao iniciar gravação", ex.Message);
+            }
+            finally
+            {
+                _startingRecording = false;
+                if (!IsDisposed) _btnRec.Enabled = true;
             }
         }
 
@@ -1519,13 +1516,28 @@ namespace Master.Controls
                 return;
             }
 
+            if (!_isRecording) return;
+            var recorder = _recorder;
+            _recorder = null;
+            _isRecording = false;
+            MouseRadarService.IsRecordingActive = false;
             try
             {
-                if (!_isRecording) return;
-
-                _recorder?.Dispose();
-                _recorder = null;
-                _isRecording = false;
+                recorder?.Dispose();
+                if (recorder?.Failure is { } failure)
+                    Master.biblioteca.Notification("error", "Gravação interrompida", failure.Message);
+                else if (recorder?.AudioWarnings is { Length: > 0 } warnings)
+                    Master.biblioteca.Notification("warning", "Gravação salva com aviso de áudio", string.Join("\n", warnings));
+                else
+                    Master.biblioteca.Notification("success", "Gravação concluída",
+                        recorder?.WritesSeparateAudio == true ? "AVI e faixas WAV salvos." : "AVI salvo.");
+            }
+            catch (Exception ex)
+            {
+                Master.biblioteca.Notification("error", "Erro ao finalizar gravação", ex.Message);
+            }
+            finally
+            {
 
                 _stopForm?.Close();
                 _stopForm = null;
@@ -1538,12 +1550,6 @@ namespace Master.Controls
                 {
                     _areaForm?.Show();
                 }
-
-                Master.biblioteca.Notification("success", "Gravação Concluída", $"{_txtFileName.Text}.avi salvo!");
-            }
-            catch (Exception ex)
-            {
-                Master.biblioteca.Notification("error", "Erro ao Finalizar Gravação", ex.Message);
             }
         }
 
@@ -1559,6 +1565,7 @@ namespace Master.Controls
             _chkAudioLoopback.Text = "Gravar som do PC / Jogo (Loopback)";
             _lblAudioMic.Text = "Microfone:";
             _chkSeparateAudio.Text = LanguageManager.Get("rato.screenrecorder.separate_audio");
+            _btnAudioTracks.Text = LanguageManager.Get("rato.screenrecorder.audio_tracks");
             _btnVolumeMixer.Text = "Mixer de volume";
             _btnAudioDevices.Text = "Disp. de Áudio";
             _grpVideo.Text = LanguageManager.Get("rato.screenrecorder.group_video");
@@ -1575,12 +1582,12 @@ namespace Master.Controls
 
         public void ApplyTheme(bool isDark)
         {
-            Color bg = isDark ? Color.FromArgb(40, 40, 40) : Color.FromArgb(224, 224, 224);
-            Color fg = isDark ? Color.White : Color.Black;
-            Color boxBg = isDark ? Color.FromArgb(28, 28, 28) : Color.White;
-            Color themeBorder = Master.biblioteca.borderColor;
-            Color btnGlassBg = isDark ? Color.FromArgb(48, 48, 48) : Color.FromArgb(230, 230, 230);
-            Color btnGlassBorder = isDark ? Color.FromArgb(58, 58, 58) : Color.FromArgb(200, 200, 200);
+            Color bg = PanelTheme.Form;
+            Color fg = PanelTheme.Text;
+            Color boxBg = PanelTheme.Input;
+            Color themeBorder = PanelTheme.Text;
+            Color btnGlassBg = PanelTheme.Button;
+            Color btnGlassBorder = PanelTheme.Outline;
 
             this.BackColor = bg;
             _lblHeaderTitle.ForeColor = themeBorder;
@@ -1592,9 +1599,9 @@ namespace Master.Controls
             }
             _btnRec.FlatAppearance.BorderColor = btnGlassBorder;
 
-            _btnAlwaysOnTop.BackColor = _isAlwaysOnTop ? Color.FromArgb(0, 150, 80) : btnGlassBg;
-            _btnAlwaysOnTop.ForeColor = fg;
-            _btnAlwaysOnTop.FlatAppearance.BorderColor = _isAlwaysOnTop ? Color.FromArgb(0, 200, 100) : btnGlassBorder;
+            _btnAlwaysOnTop.BackColor = _isAlwaysOnTop ? PanelTheme.Accent : btnGlassBg;
+            _btnAlwaysOnTop.ForeColor = PanelTheme.On(_btnAlwaysOnTop.BackColor);
+            _btnAlwaysOnTop.FlatAppearance.BorderColor = _isAlwaysOnTop ? PanelTheme.Outline : btnGlassBorder;
 
             _btnPreviewToggle.BackColor = btnGlassBg;
             _btnPreviewToggle.ForeColor = fg;
@@ -1608,7 +1615,7 @@ namespace Master.Controls
             _txtFolder.BackColor = boxBg;
             _txtFolder.ForeColor = fg;
             _btnBrowseFolder.BackColor = btnGlassBg;
-            _btnBrowseFolder.IconColor = fg;
+            _btnBrowseFolder.IconColor = PanelTheme.Icon;
             _btnBrowseFolder.FlatAppearance.BorderColor = btnGlassBorder;
             _lblFileName.ForeColor = fg;
             _txtFileName.BackColor = boxBg;
@@ -1621,16 +1628,17 @@ namespace Master.Controls
             _cmbAudioMic.BackColor = boxBg;
             _cmbAudioMic.ForeColor = fg;
             _btnRefreshAudio.BackColor = btnGlassBg;
-            _btnRefreshAudio.IconColor = fg;
+            _btnRefreshAudio.IconColor = PanelTheme.Icon;
             _btnRefreshAudio.FlatAppearance.BorderColor = btnGlassBorder;
             _chkSeparateAudio.ForeColor = fg;
+            PanelTheme.StyleButton(_btnAudioTracks);
             _btnVolumeMixer.BackColor = btnGlassBg;
             _btnVolumeMixer.ForeColor = fg;
-            _btnVolumeMixer.IconColor = fg;
+            _btnVolumeMixer.IconColor = PanelTheme.Icon;
             _btnVolumeMixer.FlatAppearance.BorderColor = btnGlassBorder;
             _btnAudioDevices.BackColor = btnGlassBg;
             _btnAudioDevices.ForeColor = fg;
-            _btnAudioDevices.IconColor = fg;
+            _btnAudioDevices.IconColor = PanelTheme.Icon;
             _btnAudioDevices.FlatAppearance.BorderColor = btnGlassBorder;
 
             _grpVideo.ForeColor = themeBorder;
@@ -1640,7 +1648,7 @@ namespace Master.Controls
             _cmbTargetWindow.BackColor = boxBg;
             _cmbTargetWindow.ForeColor = fg;
             _btnRefreshWindows.BackColor = btnGlassBg;
-            _btnRefreshWindows.IconColor = fg;
+            _btnRefreshWindows.IconColor = PanelTheme.Icon;
             _btnRefreshWindows.FlatAppearance.BorderColor = btnGlassBorder;
 
             _lblResolution.ForeColor = fg;

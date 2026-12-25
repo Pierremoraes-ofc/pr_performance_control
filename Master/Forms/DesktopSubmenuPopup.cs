@@ -22,7 +22,9 @@ namespace Master.Forms
             ("DISCOS", IconChar.Hdd, SistemaMenu.DesktopDisks),
             ("USB", IconChar.Usb, SistemaMenu.DesktopUsb),
             ("MOTHERBOARD", IconChar.Server, SistemaMenu.DesktopMotherboard),
-            ("EXTRAS", IconChar.PlusCircle, SistemaMenu.DesktopExtras)
+            ("TAREFAS E ATALHOS", IconChar.ThLarge, SistemaMenu.DesktopShortcuts),
+            ("EXTRAS", IconChar.PlusCircle, SistemaMenu.DesktopExtras),
+            ("CAMADAS", IconChar.LayerGroup, SistemaMenu.DesktopLayers)
         };
 
         public DesktopSubmenuPopup()
@@ -115,7 +117,10 @@ namespace Master.Forms
         {
             _currentBorderColor = borderColor;
             ApplyTheme(isDark);
-            this.Location = screenPoint;
+            var workArea = Screen.FromPoint(screenPoint).WorkingArea;
+            this.Location = new Point(
+                Math.Clamp(screenPoint.X, workArea.Left, Math.Max(workArea.Left, workArea.Right - Width)),
+                Math.Clamp(screenPoint.Y, workArea.Top, Math.Max(workArea.Top, workArea.Bottom - Height)));
 
             if (!this.Visible)
             {
@@ -143,23 +148,7 @@ namespace Master.Forms
             _closeTimer.Start();
         }
 
-        public void ApplyTheme(bool isDark)
-        {
-            Color bg = isDark ? Color.FromArgb(32, 34, 40) : Color.FromArgb(240, 240, 240);
-            Color fg = isDark ? Color.White : Color.FromArgb(20, 20, 20);
-            Color btnHover = isDark ? Color.FromArgb(55, 55, 60) : Color.FromArgb(205, 205, 210);
-
-            this.BackColor = bg;
-            foreach (var btn in _buttons)
-            {
-                btn.BackColor = bg;
-                btn.ForeColor = fg;
-                btn.IconColor = fg;
-                btn.FlatAppearance.MouseOverBackColor = btnHover;
-            }
-
-            this.Invalidate();
-        }
+        public void ApplyTheme(bool isDark) => Master.Controls.PanelTheme.Apply(this);
 
         public void ApplyLanguage()
         {

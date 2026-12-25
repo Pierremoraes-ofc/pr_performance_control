@@ -105,7 +105,7 @@ namespace Master.Controls
             _btnTogglePicker.Click += (s, e) => TogglePicker();
 
             // 3. Checkbox RGB / Hex
-            _chkRgbMode = new CheckBox
+            _chkRgbMode = new Master.Controls.ThemedCheckBox
             {
                 Location = new Point(204, 45),
                 Size = new Size(110, 22),
@@ -724,11 +724,11 @@ namespace Master.Controls
 
         public void ApplyTheme(bool isDark)
         {
-            Color bg = isDark ? Color.FromArgb(40, 40, 40) : Color.FromArgb(224, 224, 224);
-            Color fg = isDark ? Color.White : Color.Black;
-            Color themeBorder = Master.biblioteca.borderColor;
-            Color btnBg = isDark ? Color.FromArgb(48, 48, 48) : Color.FromArgb(230, 230, 230);
-            Color btnBorder = isDark ? Color.FromArgb(58, 58, 58) : Color.FromArgb(200, 200, 200);
+            Color bg = PanelTheme.Form;
+            Color fg = PanelTheme.Text;
+            Color themeBorder = PanelTheme.Text;
+            Color btnBg = PanelTheme.Button;
+            Color btnBorder = PanelTheme.Outline;
 
             this.BackColor = bg;
 
@@ -742,18 +742,18 @@ namespace Master.Controls
             {
                 _btnTogglePicker.BackColor = btnBg;
                 _btnTogglePicker.ForeColor = fg;
-                _btnTogglePicker.IconColor = fg;
+                _btnTogglePicker.IconColor = PanelTheme.Icon;
                 _btnTogglePicker.FlatAppearance.BorderColor = btnBorder;
             }
 
             _btnCopy.BackColor = btnBg;
             _btnCopy.ForeColor = fg;
-            _btnCopy.IconColor = fg;
+            _btnCopy.IconColor = PanelTheme.Icon;
             _btnCopy.FlatAppearance.BorderColor = btnBorder;
 
             _btnClearHistory.BackColor = btnBg;
             _btnClearHistory.ForeColor = fg;
-            _btnClearHistory.IconColor = fg;
+            _btnClearHistory.IconColor = PanelTheme.Icon;
             _btnClearHistory.IconChar = IconChar.Trash;
             _btnClearHistory.IconSize = 13;
             _btnClearHistory.FlatAppearance.BorderColor = btnBorder;
@@ -762,7 +762,7 @@ namespace Master.Controls
             {
                 _btnConfigHotkey.BackColor = btnBg;
                 _btnConfigHotkey.ForeColor = fg;
-                _btnConfigHotkey.IconColor = fg;
+                _btnConfigHotkey.IconColor = PanelTheme.Icon;
                 _btnConfigHotkey.FlatAppearance.BorderColor = btnBorder;
             }
 

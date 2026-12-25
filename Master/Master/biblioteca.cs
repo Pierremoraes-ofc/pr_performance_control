@@ -1,4 +1,5 @@
-﻿using System.Drawing.Drawing2D;
+using System.Drawing.Drawing2D;
+using System.Runtime.InteropServices;
 using static Master.WinApi;
 
 namespace Master
@@ -189,36 +190,60 @@ namespace Master
             public Form Form { get; set; }
             public int OffsetX { get; set; }
             public int OffsetY { get; set; }
+            public bool IsOpen { get; set; } = true;
         }
         public static class DockManager
         {
             private static readonly Dictionary<Type, DockedForm> _forms = new();
             public static Form Master { get; private set; }
 
+            private static bool _activationQueued;
+            private const uint ReorderWithoutActivation = 0x0001 | 0x0002 | 0x0010 | 0x0200;
+
+            [DllImport("user32.dll")]
+            private static extern nint GetForegroundWindow();
+
+            [DllImport("user32.dll")]
+            private static extern bool SetWindowPos(nint window, nint after, int x, int y, int width, int height, uint flags);
+
             public static void SetMaster(Form master)
             {
+                if (Master != null) Master.Activated -= OnGroupActivated;
                 Master = master;
+                master.Activated += OnGroupActivated;
             }
-            public static void SyncWindowState(FormWindowState state)
-            {
-                foreach (var dock in _forms.Values)
-                {
-                    if (dock.Form == null || dock.Form.IsDisposed)
-                        continue;
 
-                    dock.Form.WindowState = state;
-                }
+            private static void OnGroupActivated(object? sender, EventArgs e) => QueueForegroundGroup();
+
+            public static void QueueForegroundGroup()
+            {
+                if (_activationQueued || Master is not { IsHandleCreated: true, IsDisposed: false } master) return;
+                _activationQueued = true;
+                master.BeginInvoke(() =>
+                {
+                    _activationQueued = false;
+                    if (Master != master || master.IsDisposed || !master.Visible ||
+                        master.WindowState == FormWindowState.Minimized) return;
+                    var active = GetForegroundWindow();
+                    var open = _forms.Values.Where(dock => dock.IsOpen && dock.Form is
+                        { IsDisposed: false, Visible: true, IsHandleCreated: true }).Select(dock => dock.Form).ToArray();
+                    if (active != master.Handle && !open.Any(form => active == form.Handle)) return;
+                    RaiseGroup(active, open);
+                });
+            }
+
+            private static void RaiseGroup(nint active, Form[] open)
+            {
+                SetWindowPos(Master.Handle, 0, 0, 0, 0, 0, ReorderWithoutActivation);
+                foreach (var form in open.OrderBy(form => form.Handle == active))
+                    SetWindowPos(form.Handle, 0, 0, 0, 0, 0, ReorderWithoutActivation);
             }
             public static void ShowAll()
             {
                 foreach (var dock in _forms.Values)
                 {
-                    if (dock.Form == null || dock.Form.IsDisposed)
-                        continue;
-
+                    if (!dock.IsOpen || dock.Form.IsDisposed) continue;
                     dock.Form.Show();
-                    dock.Form.WindowState = FormWindowState.Normal;
-                    dock.Form.ShowInTaskbar = false;
                 }
 
                 SyncAll();
@@ -231,7 +256,6 @@ namespace Master
                         continue;
 
                     dock.Form.Hide();
-                    dock.Form.ShowInTaskbar = false;
                 }
             }
             public static T Show<T>(int offsetX = 0, int offsetY = 0)
@@ -246,7 +270,12 @@ namespace Master
                     || dock.Form == null
                     || dock.Form.IsDisposed)
                 {
-                    var form = new T();
+                    var form = new T
+                    {
+                        StartPosition = FormStartPosition.Manual,
+                        ShowInTaskbar = false,
+                        Owner = Master
+                    };
 
                     dock = new DockedForm
                     {
@@ -258,23 +287,27 @@ namespace Master
                     _forms[type] = dock;
 
                     form.FormClosed += (_, __) => _forms.Remove(type);
-                    form.Show(Master);
+                    form.Activated += OnGroupActivated;
+                    SyncPos(dock);
+                    form.Show();
                 }
                 else
                 {
                     dock.OffsetX = offsetX;
                     dock.OffsetY = offsetY;
+                    dock.IsOpen = true;
+                    SyncPos(dock);
                     dock.Form.Show();
-                    dock.Form.BringToFront();
                 }
 
-                SyncPos(dock);
+                QueueForegroundGroup();
                 return (T)dock.Form;
             }
             public static void Hide<T>() where T : Form
             {
-                if (_forms.TryGetValue(typeof(T), out var dock) && dock.Form != null && !dock.Form.IsDisposed)
+                if (_forms.TryGetValue(typeof(T), out var dock) && !dock.Form.IsDisposed)
                 {
+                    dock.IsOpen = false;
                     dock.Form.Hide();
                 }
             }

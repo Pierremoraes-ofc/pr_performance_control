@@ -49,10 +49,8 @@ namespace Master.Services
                 SaveProfiles();
             }
 
-            if (string.IsNullOrEmpty(ActiveProfileId) || !Profiles.Any(p => p.Id == ActiveProfileId))
-            {
-                ActiveProfileId = Profiles[0].Id;
-            }
+            string savedId = JsonConfigService.Settings.ActiveProfileId;
+            ActiveProfileId = Profiles.Any(profile => profile.Id == savedId) ? savedId : Profiles[0].Id;
         }
 
         private static void SeedDefaultProfiles()
@@ -149,7 +147,11 @@ namespace Master.Services
             if (profile == null) return false;
 
             ActiveProfileId = profile.Id;
-            JsonConfigService.ApplyExternalSettings(profile.Settings.Clone());
+            var settings = profile.Settings.Clone();
+            settings.StartWithWindows = JsonConfigService.Settings.StartWithWindows;
+            settings.KeepWidgetsOnShowDesktop = JsonConfigService.Settings.KeepWidgetsOnShowDesktop;
+            settings.ActiveProfileId = profile.Id;
+            JsonConfigService.ApplyExternalSettings(settings);
             JsonConfigService.SaveSettings();
 
             OnProfileApplied?.Invoke(profile);

@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "+Z1fWJje+Yk=",
+  "dgSpecHash": "8OKc+90yye4=",
   "success": true,
-  "projectFilePath": "c:\\Users\\bruno\\Documents\\[C# - Projects]\\PR Performance\\Master\\Master.csproj",
+  "projectFilePath": "C:\\Users\\bruno\\Documents\\[C# - Projects]\\PR Performance\\Master\\Master.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\bruno\\.nuget\\packages\\fontawesome.sharp\\6.6.0\\fontawesome.sharp.6.6.0.nupkg.sha512",
     "C:\\Users\\bruno\\.nuget\\packages\\naudio\\3.3.0\\naudio.3.3.0.nupkg.sha512",

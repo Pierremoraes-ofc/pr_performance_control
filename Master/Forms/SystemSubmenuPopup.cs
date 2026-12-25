@@ -18,12 +18,13 @@ namespace Master.Forms
             this.FormBorderStyle = FormBorderStyle.None;
             this.ShowInTaskbar = false;
             this.StartPosition = FormStartPosition.Manual;
-            this.Size = new Size(180, 40);
+            this.Size = new Size(180, 74);
             this.DoubleBuffered = true;
 
             _btnSystemInfo = new IconButton
             {
-                Dock = DockStyle.Fill,
+                Dock = DockStyle.Top,
+                Height = 36,
                 FlatStyle = FlatStyle.Flat,
                 Font = new Font("Segoe UI", 8.5F, FontStyle.Regular),
                 IconChar = IconChar.CircleInfo,
@@ -45,6 +46,22 @@ namespace Master.Forms
             _btnSystemInfo.MouseLeave += (s, e) => StartCloseTimer();
 
             this.Controls.Add(_btnSystemInfo);
+            var gameMonitor = new IconButton
+            {
+                Dock = DockStyle.Bottom, Height = 36, FlatStyle = FlatStyle.Flat,
+                IconChar = IconChar.ChartLine, IconSize = 16, Text = "  MONITOR DE JOGO",
+                TextImageRelation = TextImageRelation.ImageBeforeText, TextAlign = ContentAlignment.MiddleLeft,
+                ImageAlign = ContentAlignment.MiddleLeft, Cursor = Cursors.Hand, Padding = new Padding(8, 0, 0, 0)
+            };
+            gameMonitor.FlatAppearance.BorderSize = 0;
+            gameMonitor.Click += (_, _) =>
+            {
+                HidePopup();
+                Master.biblioteca._formSystem?.MenuSelect(SistemaMenu.GameMonitor, Master.Controls.GameMonitorControl.PageTitle);
+            };
+            gameMonitor.MouseEnter += (_, _) => ResetCloseTimer();
+            gameMonitor.MouseLeave += (_, _) => StartCloseTimer();
+            Controls.Add(gameMonitor);
 
             _closeTimer = new System.Windows.Forms.Timer
             {
@@ -108,20 +125,7 @@ namespace Master.Forms
             _closeTimer.Start();
         }
 
-        public void ApplyTheme(bool isDark)
-        {
-            Color bg = isDark ? Color.FromArgb(32, 34, 40) : Color.FromArgb(240, 240, 240);
-            Color fg = isDark ? Color.White : Color.FromArgb(20, 20, 20);
-            Color btnHover = isDark ? Color.FromArgb(55, 55, 60) : Color.FromArgb(205, 205, 210);
-
-            this.BackColor = bg;
-            _btnSystemInfo.BackColor = bg;
-            _btnSystemInfo.ForeColor = fg;
-            _btnSystemInfo.IconColor = fg;
-            _btnSystemInfo.FlatAppearance.MouseOverBackColor = btnHover;
-
-            this.Invalidate();
-        }
+        public void ApplyTheme(bool isDark) => Master.Controls.PanelTheme.Apply(this);
 
         public void ApplyLanguage()
         {

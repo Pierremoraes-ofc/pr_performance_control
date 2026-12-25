@@ -1,3 +1,4 @@
+using Master.Controls;
 using System;
 using System.Drawing;
 using System.Windows.Forms;
@@ -85,8 +86,7 @@ namespace Master.Forms
             {
                 _activeCaptureButton = _btnKey;
                 _btnKey.Text = "Pressione as teclas...";
-                _btnKey.BackColor = Color.FromArgb(0, 120, 215);
-                _btnKey.ForeColor = Color.White;
+                PanelTheme.StyleButton(_btnKey, true);
             };
 
             _btnReset = new Button
@@ -147,6 +147,8 @@ namespace Master.Forms
 
             this.KeyDown += ColorPickerHotkeyForm_KeyDown;
 
+            PanelTheme.Apply(this);
+            PanelTheme.StyleButton(_btnSave, true);
             this.ResumeLayout(false);
         }
 
@@ -168,8 +170,7 @@ namespace Master.Forms
             combo += e.KeyCode.ToString();
 
             _activeCaptureButton.Text = combo;
-            _activeCaptureButton.BackColor = Master.biblioteca.DayNight == 1 ? Color.FromArgb(48, 52, 60) : Color.FromArgb(220, 224, 230);
-            _activeCaptureButton.ForeColor = Master.biblioteca.DayNight == 1 ? Color.White : Color.Black;
+            PanelTheme.StyleButton(_activeCaptureButton);
             _activeCaptureButton = null;
 
             e.Handled = true;

@@ -1,4 +1,4 @@
-﻿{
+{
   "rato": {
     "tooltip": {
       "picHide": "Hide Menu",
@@ -58,7 +58,8 @@
       "filename": "File Name:",
       "group_audio": "Audio Options",
       "input": "Input:",
-      "separate_audio": "Write audio to a separate file (.wav)",
+      "separate_audio": "Save separate WAVs",
+      "audio_tracks": "Audio tracks…",
       "volume_mixer": "Volume mixer",
       "audio_devices": "Audio devices",
       "group_video": "Video Options",
@@ -99,6 +100,7 @@
     },
     "setting": {
       "label_language": "Language:",
+      "keep_widgets_on_desktop": "Keep widgets on Win+D",
       "checkBox_start_system": "Start with Windows",
       "button_background_color": "Background Color",
       "button_border_color": "Border Color",
